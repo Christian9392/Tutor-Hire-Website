@@ -11,9 +11,10 @@ export interface Applicant {
     availability: "full-time" | "part-time";
     skills: string;
     academicCredentials: string;
-    selected: boolean;
-    ranking: number;
-    comments: String;
+    selected: { [lecturerId: string]: boolean }; 
+    timesChosen: number; 
+    ranking: { [lecturerId: string]: number | undefined }
+    comments: { [lecturerId: string]: string | undefined };
 }
 
 export const ApplicantList: Applicant[] = [
@@ -29,9 +30,10 @@ export const ApplicantList: Applicant[] = [
         availability: "part-time",
         skills: 'C++, Python, Data Structures',
         academicCredentials: 'bachelors-degree',
-        selected: false,
-        ranking: 0,
-        comments: "funny",
+        selected: {},
+        timesChosen: 2,
+        ranking: {},
+        comments: {},
     },
     {applicantID: "2",
         tutorName: "Jane Gold",
@@ -44,8 +46,9 @@ export const ApplicantList: Applicant[] = [
         availability: "full-time",
         skills: 'Java, Machine Learning, Algorithms',
         academicCredentials: 'masters-degree',
-        selected: false,
-        ranking: 0,
-        comments: "smart",
+        selected: {},
+        timesChosen: 1,
+        ranking: {},
+        comments: {},
     }
 ];

@@ -1,6 +1,6 @@
-import Footer from "@/components/footer";
-import Header from "@/components/header";
-import Navigation from "@/components/navigation";
+import Footer from "@/components/Footer";
+import Header from "@/components/Header";
+import Navigation from "@/components/Navigation";
 import { AuthProvider } from "../context/AuthContext";
 import { DataProvider } from "../context/DataContext";
 import "@/styles/globals.css";

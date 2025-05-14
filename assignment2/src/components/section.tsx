@@ -3,7 +3,6 @@ import React from "react";
 interface SectionProps {
     title: string;
     children: React.ReactNode;
-    className?: string;
 }
 
 const Section = ({title, children} : SectionProps) => {

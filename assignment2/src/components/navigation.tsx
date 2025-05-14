@@ -1,7 +1,7 @@
 import React from "react";
 import { useAuth } from "../context/AuthContext";
 import Link from "next/link";
-import { FaGraduationCap, FaChalkboardTeacher, FaUserGraduate, FaCalendarAlt } from "react-icons/fa";
+import { FaGraduationCap, FaChalkboardTeacher, FaUserGraduate, FaCalendarAlt, FaSignOutAlt } from "react-icons/fa";
 
 const Navigation = () => {
 
@@ -11,42 +11,40 @@ const Navigation = () => {
     	<nav className="nav">
       		<ul className="nav-list">
         		<li className="nav-item">
-					<Link href="/" className="nav-link"> 
-						<span className="nav-icon"> <FaGraduationCap /> </span>
-						Home
-					</Link>
-				</li>
+					<Link href="/" className="nav-link">
+					<span className="nav-icon"><FaGraduationCap /></span> Home </Link>
+        		</li>
 
 				{user?.type === "tutor" ? (
 					<li className="nav-item">
-						<Link href="tutors" className="nav-link">
-						<span className="nav-icon"> <FaUserGraduate /> </span>
-							Tutors
-						</Link>
+						<Link href="/tutors" className="nav-link">
+						<span className="nav-icon"><FaUserGraduate /></span> Tutors </Link>
 					</li>
-				) : (user?.type === "lecturer" && (
-					<li className="nav-item">
-						
-						<Link href="lecturers" className="nav-link">
-							<span className="nav-icon"> <FaChalkboardTeacher /> </span>
-							Lecturers
-						</Link>
-					</li>
-				))}
+					) : (
 
-        		{user ? (
+					user?.type === "lecturer" && (
+						<li className="nav-item">
+							<Link href="/lecturers" className="nav-link">
+							<span className="nav-icon"><FaChalkboardTeacher /></span> Lecturers </Link>
+						</li>
+					)
+        		)}	
+
+				{user ? (
 					<li className="nav-item">
-						<Link href="" onClick={logout}>
-							Sign out
-						</Link>
+						<Link href="/" onClick={logout} className="nav-link">
+						<span className="nav-icon"><FaSignOutAlt /></span> Sign out </Link>
 					</li>
 				) : (
-					<>
+					<>	
 						<li className="nav-item">
-							<Link href="sign-in" className="nav-link">Sign in</Link>
+							<Link href="/sign-in" className="nav-link">
+							<span className="nav-icon"><FaUserGraduate /></span> Sign in </Link>
 						</li>
+
 						<li className="nav-item">
-							<Link href="sign-up" className="nav-link">Sign up</Link>
+							<Link href="/sign-up" className="nav-link">
+							<span className="nav-icon"><FaCalendarAlt /></span> Sign up </Link>
 						</li>
 					</>
 				)}

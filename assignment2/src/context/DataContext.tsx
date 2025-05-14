@@ -6,6 +6,7 @@ export interface DataContextType {
     courses: Course[];
     applicants: Applicant[];
     addApplicant: (newApplicant: Applicant) => void
+    updateApplicant: (id: string, updatedApplicant: Partial<Applicant>) => void;
     getTotalApplicants: () => number
 }
 
@@ -57,8 +58,23 @@ export function DataProvider({children}: {children: React.ReactNode}) {
         return applicants.length;
     }
 
+    // update an existing applicant
+    const updateApplicant = (id: string, updatedApplicant: Partial<Applicant>) => {
+        setApplicants((prevApplicants) =>
+            prevApplicants.map((applicant) =>
+                applicant.applicantID === id ? { ...applicant, ...updatedApplicant } : applicant
+            )
+        );
+        // Update localStorage 
+        const updatedApplicants = applicants.map((applicant) =>
+            applicant.applicantID === id ? { ...applicant, ...updatedApplicant } : applicant
+        );
+        localStorage.setItem('applicants', JSON.stringify(updatedApplicants));
+    };
+
+
     return (
-        <DataContext.Provider value={{courses, applicants, addApplicant, getTotalApplicants}}>
+        <DataContext.Provider value={{courses, applicants, addApplicant, getTotalApplicants, updateApplicant}}>
             {children}
         </DataContext.Provider>
     );

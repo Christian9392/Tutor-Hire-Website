@@ -6,7 +6,7 @@ const Footer = () => {
         <footer className="footer"> 
             <div className="footer-content">
                <div className="footer-logo">
-                    <FaGraduationCap className="logo-icon-sm"/>
+                    <FaGraduationCap data-testid="cap-icon" className="logo-icon-sm"/>
                     <span className="footer-logo-text">TeachTeam</span>
                 </div> 
 

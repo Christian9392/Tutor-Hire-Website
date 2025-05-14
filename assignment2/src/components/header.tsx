@@ -6,7 +6,7 @@ const Header = () => {
         <header className="header"> 
             <div className="logo-container">
                 <FaGraduationCap className="logo-icon" />
-                <h1 className="logo-text"> TeachTeam </h1>
+                <h1> TeachTeam </h1>
             </div>
         </header>
     );

@@ -9,7 +9,8 @@ export default function SignIn() {
         password: string
     }
 
-    const [form, setForm] = useState<Form>({ email: "", password: ""})
+    const [form, setForm] = useState<Form>({ email: "", password: ""});
+    const [isLoggedIn, setIsLoggedIn] = useState<boolean>(false);
     const router = useRouter();
     const { login, user } = useAuth();
 
@@ -67,11 +68,13 @@ export default function SignIn() {
         if (!success) {
             setErrors((prev) => ({...prev, message: "Invalid username or password. Please try again"}));
         }
+
+        setIsLoggedIn(true);
     }
 
     // Re route user based on if they are tutor or lecturer
     useEffect(() => {
-        if(user) {
+        if(isLoggedIn && user) {
 
             setTimeout(() => {
                 if(user.type === "tutor") {
@@ -82,12 +85,12 @@ export default function SignIn() {
                 }
             }, 2000)
         }
-    }, [user])
+    }, [isLoggedIn, user, router])
 
     return (
         <div className="login">
 
-            {user ? (
+            {isLoggedIn ? (
                 <div className="login-item">Successful login. Redirecting...</div>
             ) : (
 
@@ -95,7 +98,7 @@ export default function SignIn() {
 
                     <h2 className="login-heading">Login</h2>
 
-                    {errors.message && (<div className="login-error">{errors.message}</div>)}
+                    {errors.message && (<div className="error">{errors.message}</div>)}
 
                     <input className="login-input"
                         type="email"
@@ -104,7 +107,7 @@ export default function SignIn() {
                         required
                         value={form.email}
                         onChange={handleChange}/>
-                        {errors.email && (<p className="login-error">{errors.email}</p>)}
+                        {errors.email && (<p className="error">{errors.email}</p>)}
 
                     <input className="login-input"
                         id="password"
@@ -114,11 +117,11 @@ export default function SignIn() {
                         required
                         value={form.password}
                         onChange={handleChange}/>
-                        {errors.password && (<p className="login-error">{errors.password}</p>)}
+                        {errors.password && (<p className="error">{errors.password}</p>)}
 
                     <button className="login-button" onClick={handleSubmit}>Login</button>
 
-                    <a className="login-registerbtn" href="sign-up">Don't have an account? Register here.</a>
+                    <a className="login-registerbtn" href="sign-up">Don&apos;t have an account? Register here.</a>
                 </div>
             )}
         </div>
