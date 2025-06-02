@@ -1,11 +1,13 @@
-
 -- This is dummy data to insert ONCE into the database manually (through php admin). Only insert this when all tables are empty 
 
 
 -- Clear data
+DELETE FROM admin;
 DELETE FROM candidate;
 DELETE FROM lecturer;
 DELETE FROM user;
+DELETE FROM course;
+DELETE FROM application;
 
 
 
@@ -19,19 +21,36 @@ VALUES
     ('rizzler@teachteam.com', 'RizzLer12@', 'Rizz Ler', '2025-05-05 00:00:00');
 
 -- Admins
-INSERT INTO admin (user_user_id)
+INSERT INTO admin (user_id)
 VALUES ( (SELECT user_id FROM user WHERE email = 'test@test.com') );
 
 -- Candidates
-INSERT INTO candidate (user_user_id)
+INSERT INTO candidate (user_id)
 VALUES ( (SELECT user_id FROM user WHERE email = 'johnsmith@teachteam.com') );
 INSERT INTO candidate (user_id)
 VALUES ( (SELECT user_id FROM user WHERE email = 'janegold@teachteam.com') );
 
 -- Lecturers
-INSERT INTO lecturer (user_user_id)
+INSERT INTO lecturer (user_id)
 VALUES ( (SELECT user_id FROM user WHERE email = 'johnsmith@teachteam.com') );
 INSERT INTO lecturer (user_id)
 VALUES ( (SELECT user_id FROM user WHERE email = 'janegold@teachteam.com') );
 
+-- Course
+INSERT INTO course (course_code, name, semester)
+VALUES
+    ('COSC2924', 'Full Stack Development', 1),
+    ('COSC2925', 'Mobile Application Development', 2),
+    ('COSC2926', 'Algorithms and Analysis', 1),
+    ('COSC2927', 'Computer Architecture Design', 1),
+    ('COSC2928', 'Advanced Machine Learning', 2);
 
+-- Application
+INSERT INTO application (role_type, previous_roles, availability, skills, academic_credentials, candidate_id, course_id)
+VALUES 
+    ('Tutor', '', 'part-time', 'C++, Python, Data Structures', 'bachelors-degree', 
+    (SELECT candidate_id FROM candidate WHERE user_id = (SELECT user_id FROM user WHERE email = 'johnsmith@teachteam.com')),
+    (SELECT course_id FROM course WHERE course_code = 'COSC2924')),
+    ('Lab Assistant', '', 'full-time', 'Java, Machine Learning, Algorithms', 'masters-degree', 
+    (SELECT candidate_id FROM candidate WHERE user_id = (SELECT user_id FROM user WHERE email = 'janegold@teachteam.com')),
+    (SELECT course_id FROM course WHERE course_code = 'COSC2925'));

@@ -1,4 +1,4 @@
 export enum RoleType {
-    TUTOR,
-    LAB_ASSISTANT,
+    TUTOR = "Tutor",
+    LAB_ASSISTANT = "Lab Assistant",
 }

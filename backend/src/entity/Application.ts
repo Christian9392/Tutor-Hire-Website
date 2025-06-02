@@ -18,21 +18,18 @@ export class Application {
   @Column({ type: "varchar", length: 20 })
   availability: string;
     
-  @Column({ type: "varchar", length: 20 })
+  @Column({ type: "varchar", length: 60 })
   skills: string;
 
   @Column({ type: "varchar", length: 20 })
   academic_credentials: string;
 
-  @Column({ type: "varchar", length: 20 })
-  session_type: string;
-
   @ManyToOne(() => Candidate, (candidate: Candidate) => candidate.applications)
-  @JoinColumn()
+  @JoinColumn({name: "candidate_id"})
   candidate: Candidate;
 
   @ManyToOne(() => Course, (course: Course) => course.applications)
-  @JoinColumn()
+  @JoinColumn({name: "course_id"})
   course: Course;
 
   @OneToMany(() => ApplicationReview, (applicationReview: ApplicationReview) => applicationReview.application)

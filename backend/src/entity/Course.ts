@@ -10,7 +10,7 @@ export class Course {
   @Column({type: "varchar", length: 10, unique: true})
   course_code: string;
   
-  @Column({type: "varchar", length: 20})
+  @Column({type: "varchar", length: 40})
   name: string;
 
   @Column({type: "int"})

@@ -7,6 +7,6 @@ export class Admin {
   admin_id: number;
 
   @OneToOne(() => User, (user: User) => user.admin)
-  @JoinColumn({name: "user_user_id"})
+  @JoinColumn({name: "user_id"})
   user: User;
 }
