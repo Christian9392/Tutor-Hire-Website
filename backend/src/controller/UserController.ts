@@ -11,14 +11,4 @@ export class UserController {
         const users = await this.userRepo.find();
         return response.json(users);
     }
-
-    async insertDummy(request: Request, response: Response) {
-    await AppDataSource.query(`
-      INSERT INTO user (username, password, name, email, join_date)
-      VALUES ('dummyuser', '1234', 'Dummy User', 'dummy@example.com', '2024-01-01');
-    `);
-
-    return response.send("Dummy user inserted");
-  }
-
 }

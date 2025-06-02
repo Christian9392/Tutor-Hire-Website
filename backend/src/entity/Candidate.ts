@@ -8,7 +8,7 @@ export class Candidate {
   candidate_id: number;
 
   @OneToOne(() => User, (user: User) => user.candidate)
-  @JoinColumn()
+  @JoinColumn({name: "user_user_id"})
   user: User;
   
   @OneToMany(() => Application, (application: Application) => application.candidate)

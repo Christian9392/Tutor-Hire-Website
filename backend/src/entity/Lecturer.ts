@@ -9,7 +9,7 @@ export class Lecturer {
   lecturer_id: number;
 
   @OneToOne(() => User, (user: User) => user.lecturer)
-  @JoinColumn()
+  @JoinColumn({name: "user_user_id"})
   user: User;
 
   @OneToMany(() => ApplicationReview, (applicationReview: ApplicationReview) => applicationReview.lecturer)
