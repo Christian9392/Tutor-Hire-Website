@@ -1,5 +1,12 @@
 import "reflect-metadata";
 import { DataSource } from "typeorm";
+import { User } from "./entity/User";
+import { Admin } from "./entity/Admin";
+import { Lecturer } from "./entity/Lecturer";
+import { Course } from "./entity/Course";
+import { Candidate } from "./entity/Candidate";
+import { Application } from "./entity/Application";
+import { ApplicationReview } from "./entity/ApplicationReview";
 
 export const AppDataSource = new DataSource({
   type: "mysql",
@@ -13,7 +20,7 @@ export const AppDataSource = new DataSource({
   // but should be disabled in production to prevent accidental data loss.
   synchronize: true,
   logging: true,
-  entities: [],
+  entities: [User, Admin, Lecturer, Course, Candidate, Application, ApplicationReview],
   migrations: [],
   subscribers: [],
 });

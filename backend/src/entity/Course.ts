@@ -7,10 +7,10 @@ export class Course {
   @PrimaryGeneratedColumn({type: "int"})
   course_id: number;
 
-  @Column({type: "string", unique: true})
+  @Column({type: "varchar", length: 10, unique: true})
   course_code: string;
   
-  @Column({type: "string"})
+  @Column({type: "varchar", length: 20})
   name: string;
 
   @Column({type: "int"})
