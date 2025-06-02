@@ -38,8 +38,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const fetchUsers = async () => {
     try {
-      const data = await userService.getAllUsers();
-      setUsers(data);
+      const storedUsers = await userService.getAllUsers();
+      setUsers(storedUsers);
     } catch (error) {
       console.error("Error fetching users: ", error);
     }

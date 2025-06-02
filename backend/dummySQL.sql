@@ -1,14 +1,15 @@
 -- This is dummy data to insert ONCE into the database manually (through php admin). Only insert this when all tables are empty 
 
 
--- Clear data
-DELETE FROM admin;
-DELETE FROM candidate;
-DELETE FROM lecturer;
-DELETE FROM user;
-DELETE FROM course;
-DELETE FROM application;
-
+-- Clear data (need to run this first, restart server THEN insert users)
+-- DROP TABLE IF EXISTS admin;
+-- DROP TABLE IF EXISTS application;
+-- DROP TABLE IF EXISTS candidate;
+-- DROP TABLE IF EXISTS course_lecturers_lecturer;
+-- DROP TABLE IF EXISTS lecturer;
+-- DROP TABLE IF EXISTS application_review;
+-- DROP TABLE IF EXISTS user;
+-- DROP TABLE IF EXISTS course;
 
 
 -- Users
