@@ -1,6 +1,7 @@
 import { FormEvent, useState, ChangeEvent, useEffect } from "react";
-import { useAuth } from "../../context/AuthContext";
 import { useRouter } from "next/router";
+import userService from "@/services/userService";
+import { RoleType } from "@/enums/RoleType";
 
 
 export default function SignUp() {
@@ -8,16 +9,14 @@ export default function SignUp() {
     interface Form {
         email: string;
         name: string;
-        roleType: string;
+        roleType: RoleType | "";
         password: string;
         confirmPassword: string;
     }
 
     const [form, setForm] = useState<Form>({ email: "", name: "", roleType: "", password: "", confirmPassword: ""});
     const [errors, setErrors] = useState({ email: "", name: "", roleType: "", password: "", confirmPassword: "", errorMessage: ""});
-    const [isLoggedIn, setIsLoggedIn] = useState<boolean>(false);
     const router = useRouter();
-    const { login, user } = useAuth();
 
     function handleChange(e: ChangeEvent<HTMLInputElement>) {
         const {name, value} = e.target;
@@ -30,7 +29,7 @@ export default function SignUp() {
         setForm((prevState) => ({...prevState, [name]: value}))
     }
 
-
+    // validate name
     const validateName = (name: string) => {
         if (name && name.length >= 0 && name.length <= 30) {
             return true;
@@ -38,11 +37,13 @@ export default function SignUp() {
         return false;
     }
 
+    // validate email
     const validateEmail = (email: string) => {
         const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
         return emailRegex.test(email);
     };
-    
+
+    // validate password
     const validatePassword = (password: string) => {
         const hasUpperCase = /[A-Z]/.test(password);
         const hasLowerCase = /[a-z]/.test(password);
@@ -56,17 +57,19 @@ export default function SignUp() {
         return(password === confirmPassword);
     }
 
-    const validateRoleType = (roleType: string) => {
+
+    // validate roletype
+    const validateRoleType = (roleType: RoleType | "") => {
         if(!roleType) {
             return false;
         }
-        if (roleType === "Lecturer" || roleType === "Candidate" || roleType === "Admin") {
+        if (roleType === RoleType.ADMIN || roleType === RoleType.LECTURER || roleType === RoleType.CANDIDATE) {
             return true;
         }
     }
 
 
-
+    // Submit
     async function handleSubmit(e: FormEvent) {
         e.preventDefault();
 
@@ -101,100 +104,80 @@ export default function SignUp() {
             setErrors((prev) => ({...prev, roleType: "Please select a role"}));
             return;
         }
-        // Check if user credentials exist and are correct
-        // const success = await login(form.email, form.password);
-        // if (!success) {
-        //     setErrors((prev) => ({...prev, errorMessage: "Invalid username or password. Please try again"}));
 
-        //     setIsLoggedIn(false);
-        // }
-        // else {
-        //     setIsLoggedIn(true);
-        // }
-    }
-
-    // Re route user based on if they are tutor or lecturer
-    useEffect(() => {
-        if(isLoggedIn && user) {
-
-            setTimeout(() => {
-                if(user.roleInfo == "Candidate") {
-                    router.push("tutors");
-                }
-                else if (user.roleInfo == "Lecturer") {
-                    router.push("lecturers");
-                }
-            }, 2000)
+        // Create user
+        const success = await userService.createUser(form.name, form.email, form.password, form.roleType);
+        if (!success) {
+            setErrors((prev) => ({...prev, errorMessage: "Error creating user"}));
         }
-    }, [isLoggedIn, user])
+
+        // Redirect user
+        // setTimeout(() => {
+        //     router.push("sign-in");
+        // }, 2000)
+        router.push("sign-in");
+    }
 
     return (
         <div className="login">
+            <div className="login-form">
+                <h2 className="login-heading">Register</h2>
 
-            {isLoggedIn ? (
-                <div className="login-item">Successful login. Redirecting...</div>
-            ) : (
+                {errors.errorMessage && (<div className="error">{errors.errorMessage}</div>)}
 
-                <div className="login-form">
+                <input className="login-input"
+                    type="name"
+                    name="name"
+                    placeholder="Name"
+                    required
+                    value={form.name}
+                    onChange={handleChange}/>
+                    {errors.name && (<p className="error">{errors.name}</p>)}
 
-                    <h2 className="login-heading">Register</h2>
+                <input className="login-input"
+                    type="email"
+                    name="email"
+                    placeholder="Email"
+                    required
+                    value={form.email}
+                    onChange={handleChange}/>
+                    {errors.email && (<p className="error">{errors.email}</p>)}
 
-                    {errors.errorMessage && (<div className="error">{errors.errorMessage}</div>)}
+                <input className="login-input"
+                    id="password"
+                    type="password"
+                    name="password"
+                    placeholder="Password"
+                    required
+                    value={form.password}
+                    onChange={handleChange}/>
+                    {errors.password && (<p className="error">{errors.password}</p>)}
 
-                    <input className="login-input"
-                        type="name"
-                        name="name"
-                        placeholder="Name"
-                        required
-                        value={form.name}
-                        onChange={handleChange}/>
-                        {errors.name && (<p className="error">{errors.name}</p>)}
+                <input className="login-input"
+                    id="confirmPassword"
+                    type="password"
+                    name="confirmPassword"
+                    placeholder="Confirm Password"
+                    required
+                    value={form.confirmPassword}
+                    onChange={handleChange}/>
+                    {errors.confirmPassword && (<p className="error">{errors.confirmPassword}</p>)}
 
-                    <input className="login-input"
-                        type="email"
-                        name="email"
-                        placeholder="Email"
-                        required
-                        value={form.email}
-                        onChange={handleChange}/>
-                        {errors.email && (<p className="error">{errors.email}</p>)}
+                    <div className="login-dropdown">
+                        <h3>Register for a role</h3>
+                        <select value={form.roleType} onChange={handleRoleChange} className="form-select" name="roleType">
+                            <option value="">Select a role</option>
+                            <option value={RoleType.CANDIDATE}>Candidate</option>
+                            <option value={RoleType.LECTURER}>Lecturer</option>
+                            <option value={RoleType.ADMIN}>Admin</option>
+                        </select>
+                        {errors.roleType && <p className="error">{errors.roleType}</p>}
+                    </div>
 
-                    <input className="login-input"
-                        id="password"
-                        type="password"
-                        name="password"
-                        placeholder="Password"
-                        required
-                        value={form.password}
-                        onChange={handleChange}/>
-                        {errors.password && (<p className="error">{errors.password}</p>)}
+                    <button className="login-button" onClick={handleSubmit}>Register</button>
 
-                    <input className="login-input"
-                        id="confirmPassword"
-                        type="password"
-                        name="confirmPassword"
-                        placeholder="Confirm Password"
-                        required
-                        value={form.confirmPassword}
-                        onChange={handleChange}/>
-                        {errors.confirmPassword && (<p className="error">{errors.confirmPassword}</p>)}
-
-                        <div className="login-dropdown">
-                            <h3>Register for a role</h3>
-                            <select value={form.roleType} onChange={handleRoleChange} className="form-select" name="roleType">
-                                <option value="">Select a role</option>
-                                <option value="Candidate">Candidate</option>
-                                <option value="Lecturer">Lecturer</option>
-                                <option value="Admin">Admin</option>
-                            </select>
-                            {errors.roleType && <p className="error">{errors.roleType}</p>}
-                        </div>
-
-                        <button className="login-button" onClick={handleSubmit}>Register</button>
-
-                    <a className="login-registerbtn" href="sign-in">Already have an account? Login here.</a>
-                </div>
-            )}
+                <a className="login-registerbtn" href="sign-in">Already have an account? Login here.</a>
+            </div>
         </div>
     );
 }

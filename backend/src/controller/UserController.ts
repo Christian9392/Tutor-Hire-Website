@@ -16,7 +16,7 @@ export class UserController {
     private lecturerRepo = AppDataSource.getRepository(Lecturer);
 
     async insertDummyData (req: Request) {
-        const {email, password, name, roleType} = req.body
+        const {name, email, password, roleType} = req.body
          const trimmedPassword = password.trim(); 
         let password_hashed = null;
         try {
@@ -104,7 +104,7 @@ export class UserController {
 
     async createUser (req: Request, res: Response) {
     // async createUser (req: Request) {
-        const {email, password, name, roleType} = req.body
+        const {name, email, password, roleType} = req.body
         const trimmedPassword = password.trim(); 
 
         // Hash the password

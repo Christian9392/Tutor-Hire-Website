@@ -1,10 +1,6 @@
 import axios from "axios";
 import { User } from "../types/user";
-
-enum CandidateType {
-    TUTOR = "Tutor",
-    LAB_ASSISTANT = "Lab Assistant",
-}
+import { RoleType } from "@/enums/RoleType";
 
 
 const API_BASE_URL = "http://localhost:3001/api"
@@ -30,8 +26,8 @@ const userService = {
         return data;
     },
 
-    createUser: async (email: string, password: string, name: string, roleType: CandidateType): Promise<User> => {
-        const { data } = await axios.post(`${API_BASE_URL}/user/create`, {email, password, name, roleType})
+    createUser: async (email: string, password: string, name: string, roleType: RoleType | ""): Promise<User> => {
+        const { data } = await axios.post(`${API_BASE_URL}/user/create`, {name, email, password, roleType})
         return data;
     }
 }
