@@ -7,4 +7,7 @@ const userController = new UserController();
 router.get("/", (req, res) => userController.getAll(req, res));
 router.get("/:id", (req, res) => userController.getOne(req, res));
 
+router.post("/create", (req, res) =>  userController.createUser(req, res))
+router.post("/sign-in", (req, res) => userController.authenticateUser(req, res));
+
 export default router;

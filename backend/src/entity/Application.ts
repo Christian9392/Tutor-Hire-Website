@@ -1,7 +1,7 @@
 import { Entity, PrimaryGeneratedColumn, Column, OneToOne, OneToMany, ManyToOne, JoinColumn} from "typeorm";
 import { Candidate } from "./Candidate";
 import { ApplicationReview } from "./ApplicationReview";
-import { RoleType } from "../enums/RoleType";
+import { CandidateType } from "../enums/CandidateType";
 import { Course } from "./Course";
  
 @Entity()
@@ -9,8 +9,8 @@ export class Application {
   @PrimaryGeneratedColumn({type: "int"})
   application_id: number;
 
-  @Column({type: "enum", enum: RoleType, unique: true})
-  role_type: RoleType;
+  @Column({type: "enum", enum: CandidateType, unique: true})
+  role_type: CandidateType;
 
   @Column({ type: "varchar", length: 20 })
   previous_roles: string;

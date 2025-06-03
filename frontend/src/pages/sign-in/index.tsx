@@ -39,7 +39,7 @@ export default function SignIn() {
         return hasUpperCase && hasLowerCase && hasNumber && isLongEnough;
       };
 
-    function handleSubmit(e: FormEvent) {
+    async function handleSubmit(e: FormEvent) {
         e.preventDefault();
 
         setErrors({email: "", password: "", message: ""});
@@ -64,12 +64,15 @@ export default function SignIn() {
         }
 
         // Check if user credentials exist and are correct
-        const success = login(form.email, form.password);
+        const success = await login(form.email, form.password);
         if (!success) {
             setErrors((prev) => ({...prev, message: "Invalid username or password. Please try again"}));
-        }
 
-        setIsLoggedIn(true);
+            setIsLoggedIn(false);
+        }
+        else {
+            setIsLoggedIn(true);
+        }
     }
 
     // Re route user based on if they are tutor or lecturer
@@ -77,10 +80,10 @@ export default function SignIn() {
         if(isLoggedIn && user) {
 
             setTimeout(() => {
-                if(user.type === "tutor") {
+                if(user.role === "Tutor") {
                     router.push("tutors");
                 }
-                else if (user.type === "lecturer") {
+                else if (user.role === "Lecturer") {
                     router.push("lecturers");
                 }
             }, 2000)

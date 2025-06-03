@@ -17,6 +17,7 @@
     "@types/cors": "^2.8.17",
     "@types/express": "^4.17.21",
     "@types/node": "^20.11.24",
+    "argon2": "^0.43.0",
     "backend": "file:",
     "class-transformer": "^0.5.1",
     "class-validator": "^0.14.2",

@@ -11,8 +11,8 @@ export class User {
   @Column({type: "varchar", length: 40, unique: true})
   email: string;
 
-  @Column({ type: "varchar", length: 20 })
-  password: string;
+  @Column({ type: "varchar", length: 150 })
+  password_hashed: string;
 
   @Column({ type: "varchar", length: 20 })
   name: string;
