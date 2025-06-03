@@ -51,12 +51,13 @@ export class UserController {
 
 
         //TEMP CODE TO INSERT USERS ------------------------------------------------------
+        // Go to localhost:3001/api/user and it will auto insert users when you uncomment this, MAKE SURE YOU DROP ALL TABLES FIRST
         // const dummyUsers = [
-        //     { email: 'test@test.com', password: 'Test123!', name: 'dev', roleType: RoleType.CANDIDATE },
+        //     { email: 'test@test.com', password: 'Test123!', name: 'dev', roleType: RoleType.ADMIN },
         //     { email: 'johnsmith@teachteam.com', password: 'JohnSmith12@', name: 'John Smith', roleType: RoleType.CANDIDATE },
         //     { email: 'janegold@teachteam.com', password: 'JaneGold12@', name: 'Jane Gold', roleType: RoleType.CANDIDATE },
-        //     { email: 'markgrayson@teachteam.com', password: 'MarkGrayson12@', name: 'Mark Grayson', roleType: RoleType.CANDIDATE },
-        //     { email: 'rizzler@teachteam.com', password: 'RizzLer12@', name: 'Rizz Ler', roleType: RoleType.CANDIDATE }
+        //     { email: 'markgrayson@teachteam.com', password: 'MarkGrayson12@', name: 'Mark Grayson', roleType: RoleType.LECTURER },
+        //     { email: 'rizzler@teachteam.com', password: 'RizzLer12@', name: 'Rizz Ler', roleType: RoleType.LECTURER }
         // ];
         // for (const userData of dummyUsers) {
         //     try {
