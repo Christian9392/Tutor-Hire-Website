@@ -7,8 +7,8 @@
 // }
 
 export interface User {
-    id: string;
-    role: string;
+    user_id: string;
+    roleInfo: string;
 }
 
 // export const UserList: User[] = [

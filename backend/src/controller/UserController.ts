@@ -79,6 +79,29 @@ export class UserController {
         res.json(user);
     }
 
+    async getUserDTO(req: Request, res: Response) {
+        const user = await this.userRepo.findOne({
+            where: { user_id: parseInt(req.params.id) },
+            relations: ["admin", "lecturer", "candidate"]});
+
+        if (!user) {
+            return res.json({ message: "User not found" });
+        }
+
+        let roleInfo = null;
+        if (user.admin) {
+            roleInfo = "Admin";
+        } else if (user.lecturer) {
+            roleInfo = "Lecturer";
+        } else if (user.candidate) {
+            roleInfo = "Candidate";
+        }
+
+        const user_id = parseInt(req.params.id);
+        const responseData = {roleInfo, user_id };
+        res.json(responseData);
+    }
+
     async createUser (req: Request, res: Response) {
     // async createUser (req: Request) {
         const {email, password, name, roleType} = req.body

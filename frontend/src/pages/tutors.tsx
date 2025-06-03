@@ -196,7 +196,7 @@ export default function Tutor() {
 
     return (
 
-        user?.type !== "tutor" ? (<div> Please login as a tutor to use this webpage</div>
+        user?.roleInfo !== "Candidate" ? (<div> Please login as a tutor to use this webpage</div>
         ) : (
             <div className="main">  
                 <h1 className="main-h1">Tutor Dashboard</h1>

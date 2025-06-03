@@ -56,10 +56,20 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       }
 
       const userId = response.userId;
-      const currentUser = await userService.getUser(userId.toString());
+      const currentUser = await userService.getUserDTO(userId.toString());
 
+      // console.log(currentUser);
+      
       if(currentUser) {
+
+
+        // const userDTO: Pick<User, 'id' | 'role'> = {
+        //   id: currentUser,
+        //   role: currentUser.role,
+        // };
+        console.log(user);
         setUser(currentUser);
+        console.log(user);
         localStorage.setItem("currentUser", JSON.stringify(currentUser));
         return true;
       }
