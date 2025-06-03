@@ -106,7 +106,7 @@ export default function SignUp() {
         }
 
         // Create user
-        const success = await userService.createUser(form.name, form.email, form.password, form.roleType);
+        const success = await userService.createUser(form.email, form.password, form.name, form.roleType);
         if (!success) {
             setErrors((prev) => ({...prev, errorMessage: "Error creating user"}));
         }
