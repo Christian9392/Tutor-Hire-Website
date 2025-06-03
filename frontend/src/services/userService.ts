@@ -20,13 +20,10 @@ const userService = {
         return data;
     },
 
-
     getUserIdByEmailAndPassword: async (email: string, password: string): Promise<{userId: number}> => {
         const { data } = await axios.post(`${API_BASE_URL}/user/sign-in`, {email, password})
         return data;
     },
-
-
 
     createUser: async (email: string, password: string, name: string, roleType: CandidateType): Promise<User> => {
         const { data } = await axios.post(`${API_BASE_URL}/user/create`, {email, password, name, roleType})

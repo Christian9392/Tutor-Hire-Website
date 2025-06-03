@@ -2,14 +2,14 @@
 
 
 -- Clear data (need to run this first, restart server THEN insert users)
--- DROP TABLE IF EXISTS admin;
--- DROP TABLE IF EXISTS application;
--- DROP TABLE IF EXISTS candidate;
--- DROP TABLE IF EXISTS course_lecturers_lecturer;
--- DROP TABLE IF EXISTS lecturer;
--- DROP TABLE IF EXISTS application_review;
--- DROP TABLE IF EXISTS user;
--- DROP TABLE IF EXISTS course;
+DROP TABLE IF EXISTS admin;
+DROP TABLE IF EXISTS course_lecturers_lecturer;
+DROP TABLE IF EXISTS application_review;
+DROP TABLE IF EXISTS lecturer;
+DROP TABLE IF EXISTS application;
+DROP TABLE IF EXISTS candidate;
+DROP TABLE IF EXISTS user;
+DROP TABLE IF EXISTS course;
 
 
 -- Users

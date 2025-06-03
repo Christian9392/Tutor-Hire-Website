@@ -77,6 +77,7 @@ export default function SignIn() {
 
     // Re route user based on if they are tutor or lecturer
     useEffect(() => {
+        console.log(user?.role);
         if(isLoggedIn && user) {
 
             setTimeout(() => {
