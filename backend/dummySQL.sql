@@ -13,6 +13,7 @@ DROP TABLE IF EXISTS course;
 
 
 -- Users
+-- NOTE, go to backend/src/
 INSERT INTO user (email, password, name, join_date)
 VALUES 
     ('test@test.com', 'Test123!', 'dev', '2025-05-01 00:00:00'),
