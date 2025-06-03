@@ -15,19 +15,9 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
-  // const [users, setUsers] = useState<User[]>([]);
 
-  //fetch all users from database upon mount
+  //fetch current user upon mount
   useEffect(() => {
-    // // Initialize users from localStorage or use defaults
-    // const storedUsers = localStorage.getItem("userList");
-    // if (!storedUsers) {
-    //   localStorage.setItem("users", JSON.stringify(UserList));
-    //   setUsers(UserList);
-    // } else {
-    //   setUsers(JSON.parse(storedUsers));
-    // }
-    // fetchUsers();
 
     // Check for existing login
     const storedUser = localStorage.getItem("currentUser");
@@ -37,39 +27,22 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
 
-  const fetchUsers = async () => {
-    try {
-      const storedUsers = await userService.getAllUsers();
-    } catch (error) {
-      console.error("Error fetching users: ", error);
-    }
-  }
-
   const login = async (email: string, password: string): Promise<boolean> => {
+
     try {
       
+      // Find user ID from form email and password
       const response = await userService.getUserIdByEmailAndPassword(email, password);
-
       if (!response || !response.userId) {
-        // console.error("User ID not found in response:", response);
         return false;
       }
 
+      // Get user Role and Info
       const userId = response.userId;
       const currentUser = await userService.getUserDTO(userId.toString());
-
-      // console.log(currentUser);
       
       if(currentUser) {
-
-
-        // const userDTO: Pick<User, 'id' | 'role'> = {
-        //   id: currentUser,
-        //   role: currentUser.role,
-        // };
-        console.log(user);
         setUser(currentUser);
-        console.log(user);
         localStorage.setItem("currentUser", JSON.stringify(currentUser));
         return true;
       }
@@ -80,31 +53,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       return false;
     }
   }
-  // const login = (email: string, password: string): boolean => {
-    
-  //   userService.getUserIdByEmailAndPassword(email, password)
-  //   .then(response => {
-  //     const userId = response.userId;
-  //     if(userId) {
-  //       setUser(userId);
-  //       localStorage.setItem("currentUserId", userId.toString());
-  //       return true;
-  //     }
-  //   }).catch (error => {
-  //     console.error("Error finding user :", error)}
-  // )};
-
-
-  // function login(email: string, password: string) {
-  //   const foundUser = users.find((user) => user.email === email && user.password === password)
-
-  //   if (foundUser) {
-  //     setUser(foundUser);
-  //     localStorage.setItem("currentUser", JSON.stringify(foundUser));
-  //     return true;
-  //   }
-  //   return false;
-  // }
 
   function logout() {
     setUser(null);
@@ -112,7 +60,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   };
 
   return (
-    // <AuthContext.Provider value={{ user, users, login, logout }}>
     <AuthContext.Provider value={{ user, login, logout }}>
       {children}
     </AuthContext.Provider>

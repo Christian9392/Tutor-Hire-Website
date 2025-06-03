@@ -51,20 +51,20 @@ export class UserController {
 
 
         //TEMP CODE TO INSERT USERS ------------------------------------------------------
-        const dummyUsers = [
-            { email: 'test@test.com', password: 'Test123!', name: 'dev', roleType: RoleType.CANDIDATE },
-            { email: 'johnsmith@teachteam.com', password: 'JohnSmith12@', name: 'John Smith', roleType: RoleType.CANDIDATE },
-            { email: 'janegold@teachteam.com', password: 'JaneGold12@', name: 'Jane Gold', roleType: RoleType.CANDIDATE },
-            { email: 'markgrayson@teachteam.com', password: 'MarkGrayson12@', name: 'Mark Grayson', roleType: RoleType.CANDIDATE },
-            { email: 'rizzler@teachteam.com', password: 'RizzLer12@', name: 'Rizz Ler', roleType: RoleType.CANDIDATE }
-        ];
-        for (const userData of dummyUsers) {
-        try {
-            await this.insertDummyData({ body: userData } as Request);
-        } catch (error) {
-            return res.status(500).json({ message: "Error inserting dummy users", error });
-        }
-    }
+        // const dummyUsers = [
+        //     { email: 'test@test.com', password: 'Test123!', name: 'dev', roleType: RoleType.CANDIDATE },
+        //     { email: 'johnsmith@teachteam.com', password: 'JohnSmith12@', name: 'John Smith', roleType: RoleType.CANDIDATE },
+        //     { email: 'janegold@teachteam.com', password: 'JaneGold12@', name: 'Jane Gold', roleType: RoleType.CANDIDATE },
+        //     { email: 'markgrayson@teachteam.com', password: 'MarkGrayson12@', name: 'Mark Grayson', roleType: RoleType.CANDIDATE },
+        //     { email: 'rizzler@teachteam.com', password: 'RizzLer12@', name: 'Rizz Ler', roleType: RoleType.CANDIDATE }
+        // ];
+        // for (const userData of dummyUsers) {
+        //     try {
+        //         await this.insertDummyData({ body: userData } as Request);
+        //     } catch (error) {
+        //         return res.status(500).json({ message: "Error inserting dummy users", error });
+        //     }
+        // }
         // --------------------------------------------------------------------------------
         
         const users = await this.userRepo.find();
