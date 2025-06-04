@@ -3,6 +3,8 @@ import { useRouter } from "next/router";
 import userService from "@/services/userService";
 import { ProfileDTO } from "@/types/user";
 import { useAuth } from "../../context/AuthContext";
+import Section from "@/components/Section";
+import { error } from "console";
 
 
 export default function Profile() {
@@ -12,54 +14,88 @@ export default function Profile() {
     const { id } = router.query;
     const [ user, setUser] = useState<ProfileDTO>();
 
+    const [loading, setLoading] = useState<boolean>(true); 
     const [ errorMessage, setErrorMessage ] = useState<string>("");
 
     // Fetch user upon mount
     useEffect(() => {
 
-        // check for valid id
+        // check that id is a valid input and a number
+        if (!router.isReady) {
+            return;
+        }
 
-        if (typeof id === "number") {
-            console.log("e");
+        if (typeof id === "string" && !isNaN(parseInt(id, 10)) && id) {
             fetchUser();
         }
         else {
-            // setERROR
-            console.log("error fetching profile");
+            setTimeout(() => {
+                setLoading(false)
+            }, 1000)
+            // setLoading(false)
+
             setErrorMessage("Unauthorized access");
         }
-    }, [id])
+    }, [id, router.isReady])
+
 
     const fetchUser = async () => {
         try {
-            const data: ProfileDTO = await userService.getProfileDTO(id as string);
-            // console.log("eAS)(U*DIHJOASDI)(AOJDU", data)
 
             // Check that current logged in user only has access to this page
-            if (user?.user_id === currentUser?.user_id) {
-                console.log("a");
+            const data: ProfileDTO = await userService.getProfileDTO(id as string);
+            if (data?.user_id === currentUser?.user_id) {
+                setErrorMessage("");
+                setUser(data)
             }
-
-            console.log(user?.user_id);
-            console.log(currentUser?.user_id);
-
-            setUser(data)
+            else {
+                setErrorMessage("Unauthorized access");
+            }
 
         } catch (error) {
             console.error("Error fetching user:", error);
+        } finally {
+            setTimeout(() => {
+                setLoading(false)
+            }, 1000)
+            setLoading(false)
         }
     }
 
-    return(
-        <div>
-            Welcome
+    if (loading) {
+        return <div className="main">Loading...</div>;
+    }
 
-            {errorMessage ? 
+    return(
+
+        <div>
             
-            <div> <p>{errorMessage}</p> <button>Click here to go home</button></div> :
-            
-            <button>Click here to go to TUTORS or LEcturers</button>
-            }
+            {errorMessage ? (
+                <div className="main">
+                {errorMessage}
+            </div>
+            ) : (
+
+            <div className="main">
+                
+                <Section title={`Welcome ${user?.name}`}> </Section>
+
+                <Section title="Profile">
+                    <div>
+                        <p> email: {user?.email}</p>
+                        <p> date joined: {user?.joinDate.toLocaleString()}</p>
+                        <p> role: {user?.userRole}</p>
+                    </div>
+                </Section>
+
+                <Section title={`${user?.userRole}'s Page`}>
+                    <div>
+                        <a href="../tutors">Candidates page</a>
+                    </div>
+                </Section>
+            </div>
+
+            )};
         </div>
     ) 
 }

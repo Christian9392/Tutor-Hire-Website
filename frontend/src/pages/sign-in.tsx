@@ -78,14 +78,8 @@ export default function SignIn() {
     // Re route user based on if they are tutor or lecturer
     useEffect(() => {
         if(isLoggedIn && currentUser) {
-
             setTimeout(() => {
-                if(currentUser.userRole == "Candidate") {
-                    router.push("tutors");
-                }
-                else if (currentUser.userRole == "Lecturer") {
-                    router.push("lecturers");
-                }
+                router.push(`/profile/${currentUser.user_id}}`)
             }, 2000)
         }
     }, [isLoggedIn, currentUser])
