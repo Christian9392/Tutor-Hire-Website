@@ -6,9 +6,6 @@ const userController = new UserController();
 
 router.get("/insertdummydata", (req, res) => userController.insertUserData(req, res));
 
-
-router.get("/:id/DTO", (req, res) => userController.getUserDTO(req, res));
-
 router.get("/profile/:id", (req, res) => userController.getProfileDTO(req, res))
 
 router.get("/:id", (req, res) => userController.getOne(req, res));

@@ -1,27 +1,21 @@
 import axios from "axios";
-import { User } from "../types/user";
-import { RoleType } from "@/enums/RoleType";
+import { ProfileDTO, UserDTO } from "../types/user";
 
 
 const API_BASE_URL = "http://localhost:3001/api"
 
 const userService = {
-    getAllUsers: async (): Promise<User[]> => {
+    getAllUsers: async (): Promise<UserDTO[]> => {
         const { data } = await axios.get(`${API_BASE_URL}/user`);
         return data;
     },
 
-    getUser: async (id: string): Promise<User> => {
+    getUser: async (id: string): Promise<UserDTO> => {
         const { data } = await axios.get(`${API_BASE_URL}/user/${id}`);
         return data;
     },
 
-    getUserDTO: async (id: string): Promise<User> => {
-        const { data } = await axios.get(`${API_BASE_URL}/user/${id}/DTO`);
-        return data;
-    },
-
-    getProfileDTO: async (id: string): Promise<User> => {
+    getProfileDTO: async (id: string): Promise<ProfileDTO> => {
         const { data } = await axios.get(`${API_BASE_URL}/user/profile/${id}`);
         console.log("E", data)
         return data;
@@ -32,7 +26,7 @@ const userService = {
         return data;
     },
 
-    createUser: async (email: string, password: string, name: string, roleType: RoleType | ""): Promise<User> => {
+    createUser: async (email: string, password: string, name: string, roleType: string): Promise<UserDTO> => {
         const { data } = await axios.post(`${API_BASE_URL}/user/create`, {email, password, name, roleType})
         return data;
     }

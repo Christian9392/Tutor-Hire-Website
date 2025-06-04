@@ -1,15 +1,13 @@
 import { FormEvent, useState, ChangeEvent, useEffect } from "react";
 import { useRouter } from "next/router";
 import userService from "@/services/userService";
-import { RoleType } from "@/enums/RoleType";
-
 
 export default function SignUp() {
 
     interface Form {
         email: string;
         name: string;
-        roleType: RoleType | "";
+        roleType: string;
         password: string;
         confirmPassword: string;
     }
@@ -59,11 +57,11 @@ export default function SignUp() {
 
 
     // validate roletype
-    const validateRoleType = (roleType: RoleType | "") => {
+    const validateRoleType = (roleType: string) => {
         if(!roleType) {
             return false;
         }
-        if (roleType === RoleType.ADMIN || roleType === RoleType.LECTURER || roleType === RoleType.CANDIDATE) {
+        if (roleType === "Admin" || roleType === "Lecturer" || roleType === "Candidate") {
             return true;
         }
     }
@@ -167,9 +165,9 @@ export default function SignUp() {
                         <h3>Register for a role</h3>
                         <select value={form.roleType} onChange={handleRoleChange} className="form-select" name="roleType">
                             <option value="">Select a role</option>
-                            <option value={RoleType.CANDIDATE}>Candidate</option>
-                            <option value={RoleType.LECTURER}>Lecturer</option>
-                            <option value={RoleType.ADMIN}>Admin</option>
+                            <option value="Candidate">Candidate</option>
+                            <option value="Lecturer">Lecturer</option>
+                            <option value="Admin">Admin</option>
                         </select>
                         {errors.roleType && <p className="error">{errors.roleType}</p>}
                     </div>

@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { useRouter } from "next/router";
 import userService from "@/services/userService";
-import { RoleType } from "@/enums/RoleType";
+import { ProfileDTO } from "@/types/user";
 
 
 export default function Profile() {
@@ -10,7 +10,7 @@ export default function Profile() {
         email: string,
         name: string,
         joinDate: Date,
-        roleType: RoleType
+        roleType: string
     }
 
     const router = useRouter();
@@ -19,15 +19,16 @@ export default function Profile() {
 
     useEffect(() => {
         if (id) {
-            console.log("a",id)
+            // console.log("a",id)
             fetchUser();
         }
     }, [id])
 
     const fetchUser = async () => {
         try {
-            const data = await userService.getProfileDTO(id as string);
+            const data: ProfileDTO = await userService.getProfileDTO(id as string);
             console.log("eAS)(U*DIHJOASDI)(AOJDU", data)
+
 
 
             // setUser(data);

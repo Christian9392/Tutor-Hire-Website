@@ -5,7 +5,6 @@ import * as argon2 from "argon2";
 import { Admin } from "../entity/Admin";
 import { Candidate } from "../entity/Candidate";
 import { Lecturer } from "../entity/Lecturer";
-import { RoleType } from "../enums/RoleType";
 
 export class UserController {
 
@@ -30,15 +29,16 @@ export class UserController {
             const savedUser = await this.userRepo.save(user);
 
             let role = null;
-            if (roleType === RoleType.ADMIN) {
+            console.log(roleType)
+            if (roleType === "Admin") {
                 const admin = this.adminRepo.create({user: savedUser});
                 role = await this.adminRepo.save(admin);
             }
-            else if (roleType === RoleType.CANDIDATE) {
+            else if (roleType === "Candidate") {
                 const candidate = this.candidateRepo.create({user: savedUser});
                 role = await this.candidateRepo.save(candidate);
             }
-            else if (roleType === RoleType.LECTURER) {
+            else if (roleType === "Lecturer") {
                 const lecturer = this.lecturerRepo.create({user : savedUser});
                 role = await this.lecturerRepo.save(lecturer);
             }
@@ -52,11 +52,11 @@ export class UserController {
     // Go to localhost:3001/api/insertdummydata and it will auto insert users , MAKE SURE YOU DROP ALL TABLES FIRST
     async insertUserData (req: Request, res: Response) {
         const dummyUsers = [
-            { email: 'test@test.com', password: 'Test123!', name: 'dev', roleType: RoleType.ADMIN },
-            { email: 'johnsmith@teachteam.com', password: 'JohnSmith12@', name: 'John Smith', roleType: RoleType.CANDIDATE },
-            { email: 'janegold@teachteam.com', password: 'JaneGold12@', name: 'Jane Gold', roleType: RoleType.CANDIDATE },
-            { email: 'markgrayson@teachteam.com', password: 'MarkGrayson12@', name: 'Mark Grayson', roleType: RoleType.LECTURER },
-            { email: 'rizzler@teachteam.com', password: 'RizzLer12@', name: 'Rizz Ler', roleType: RoleType.LECTURER }
+            { email: 'test@test.com', password: 'Test123!', name: 'dev', roleType: "Admin" },
+            { email: 'johnsmith@teachteam.com', password: 'JohnSmith12@', name: 'John Smith', roleType: "Candidate" },
+            { email: 'janegold@teachteam.com', password: 'JaneGold12@', name: 'Jane Gold', roleType: "Candidate" },
+            { email: 'markgrayson@teachteam.com', password: 'MarkGrayson12@', name: 'Mark Grayson', roleType: "Lecturer" },
+            { email: 'rizzler@teachteam.com', password: 'RizzLer12@', name: 'Rizz Ler', roleType: "Lecturer" }
         ];
         for (const userData of dummyUsers) {
             try {
@@ -76,28 +76,13 @@ export class UserController {
         return res.json(users);
     }
 
-    // Get one user
-    async getOne(req: Request, res: Response) {
-        const userId = parseInt(req.params.id);
-        if (isNaN(userId)) {
-            return res.status(400).json({ message: "Invalid User ID provided." });
-        }
-        const user = await this.userRepo.findOneBy({user_id: userId})
-        if (!user) {
-            return res.status(404).json({ message: "User not found" });
-        }
-        res.json(user);
-    }
-
     // Get user role and id only (for authcontext)
-    async getUserDTO(req: Request, res: Response) {
+    async getOne(req: Request, res: Response) {
         try {
             const { userRole, user_id} = await this.getUserRole(req);
             res.json({userRole, user_id})
         } catch (error) {
-            // Log the error for debugging on the server side
             console.error("Error in getUserDTO:", error);
-            // Provide a generic error message to the client
             return res.status(500).json({ message: "Error getting user role." });
         }
     }
@@ -130,12 +115,11 @@ export class UserController {
     async getUserRole(req: Request) {
         const userId = parseInt(req.params.id);
         if (isNaN(userId)) {
-            // This is a helper, so it should throw an error to be caught by the caller
             throw new Error("Invalid User ID provided to getUserRole.");
         }
 
         const user = await this.userRepo.findOne({
-            where: { user_id: userId }, // <--- CORRECTED: Use userId here!
+            where: { user_id: userId },
             relations: ["admin", "lecturer", "candidate"]
         });
 
@@ -175,15 +159,16 @@ export class UserController {
             const savedUser = await this.userRepo.save(user);
 
             let role = null;
-            if (roleType === RoleType.ADMIN) {
+            console.log(roleType, name, email, password)
+            if (roleType === "Admin") {
                 const admin = this.adminRepo.create({user: savedUser});
                 role = await this.adminRepo.save(admin);
             }
-            else if (roleType === RoleType.CANDIDATE) {
+            else if (roleType === "Candidate") {
                 const candidate = this.candidateRepo.create({user: savedUser});
                 role = await this.candidateRepo.save(candidate);
             }
-            else if (roleType === RoleType.LECTURER) {
+            else if (roleType === "Lecturer") {
                 const lecturer = this.lecturerRepo.create({user : savedUser});
                 role = await this.lecturerRepo.save(lecturer);
             }
