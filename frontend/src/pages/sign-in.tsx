@@ -80,10 +80,10 @@ export default function SignIn() {
         if(isLoggedIn && user) {
 
             setTimeout(() => {
-                if(user.roleInfo == "Candidate") {
+                if(user.userRole == "Candidate") {
                     router.push("tutors");
                 }
-                else if (user.roleInfo == "Lecturer") {
+                else if (user.userRole == "Lecturer") {
                     router.push("lecturers");
                 }
             }, 2000)
