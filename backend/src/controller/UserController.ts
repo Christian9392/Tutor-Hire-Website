@@ -103,7 +103,7 @@ export class UserController {
                 return res.status(404).json({ message: "User not found" });
             }
 
-            res.json({name: user.name, email: user.email, joinDate: user.join_date, userRole})
+            res.json({user_id: userId, name: user.name, email: user.email, joinDate: user.join_date, userRole})
 
         } catch (error) {
             console.error("Error in getProfileDTO:", error);

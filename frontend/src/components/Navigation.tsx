@@ -5,7 +5,7 @@ import { FaGraduationCap, FaChalkboardTeacher, FaUserGraduate, FaCalendarAlt, Fa
 
 const Navigation = () => {
 
-    const { user, logout } = useAuth();
+    const { currentUser, logout } = useAuth();
 
     return (
     	<nav className="nav">
@@ -15,14 +15,14 @@ const Navigation = () => {
 					<span className="nav-icon"><FaGraduationCap /></span> Home </Link>
         		</li>
 
-				{user?.type === "tutor" ? (
+				{currentUser?.userRole === "Candidate" ? (
 					<li className="nav-item">
 						<Link href="/tutors" className="nav-link">
 						<span className="nav-icon"><FaUserGraduate /></span> Tutors </Link>
 					</li>
 					) : (
 
-					user?.type === "lecturer" && (
+					currentUser?.userRole === "Lecturer" && (
 						<li className="nav-item">
 							<Link href="/lecturers" className="nav-link">
 							<span className="nav-icon"><FaChalkboardTeacher /></span> Lecturers </Link>
@@ -30,7 +30,7 @@ const Navigation = () => {
 					)
         		)}	
 
-				{user ? (
+				{currentUser ? (
 					<li className="nav-item">
 						<Link href="/" onClick={logout} className="nav-link">
 						<span className="nav-icon"><FaSignOutAlt /></span> Sign out </Link>

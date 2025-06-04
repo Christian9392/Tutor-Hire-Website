@@ -7,7 +7,7 @@ import { Applicant } from "../types/applicant";
 export default function Tutor() {
 
     // Intialize contexts
-    const {user} = useAuth();
+    const {currentUser} = useAuth();
     const {addApplicant, getTotalApplicants} = useData();
     
     // Form hooks
@@ -196,7 +196,7 @@ export default function Tutor() {
 
     return (
 
-        user?.userRole !== "Candidate" ? (<div> Please login as a tutor to use this webpage</div>
+        currentUser?.userRole !== "Candidate" ? (<div> Please login as a tutor to use this webpage</div>
         ) : (
             <div className="main">  
                 <h1 className="main-h1">Tutor Dashboard</h1>

@@ -5,7 +5,7 @@ import userService from "@/services/userService";
 
 interface AuthContextType {
   // user: number | null;
-  user: UserDTO | null;
+  currentUser: UserDTO | null;
   // users: User[];
   login: (email: string, password: string) => Promise<boolean>;
   logout: () => void;
@@ -14,7 +14,7 @@ interface AuthContextType {
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
-  const [user, setUser] = useState<UserDTO | null>(null);
+  const [currentUser, setCurrentUser] = useState<UserDTO | null>(null);
 
   //fetch current user upon mount
   useEffect(() => {
@@ -22,7 +22,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     // Check for existing login
     const storedUser = localStorage.getItem("currentUser");
     if (storedUser) {
-      setUser(JSON.parse(storedUser));
+      setCurrentUser(JSON.parse(storedUser));
     }
   }, []);
 
@@ -42,7 +42,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       const currentUser = await userService.getUser(userId.toString());
       
       if(currentUser) {
-        setUser(currentUser);
+        setCurrentUser(currentUser);
         localStorage.setItem("currentUser", JSON.stringify(currentUser));
         return true;
       }
@@ -55,12 +55,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }
 
   function logout() {
-    setUser(null);
+    setCurrentUser(null);
     localStorage.removeItem("currentUser");
   };
 
   return (
-    <AuthContext.Provider value={{ user, login, logout }}>
+    <AuthContext.Provider value={{ currentUser, login, logout }}>
       {children}
     </AuthContext.Provider>
   );

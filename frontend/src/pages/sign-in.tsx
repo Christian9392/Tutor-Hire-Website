@@ -12,7 +12,7 @@ export default function SignIn() {
     const [form, setForm] = useState<Form>({ email: "", password: ""});
     const [isLoggedIn, setIsLoggedIn] = useState<boolean>(false);
     const router = useRouter();
-    const { login, user } = useAuth();
+    const { login, currentUser } = useAuth();
 
     function handleChange(e: ChangeEvent<HTMLInputElement>) {
         const {name, value} = e.target;
@@ -77,18 +77,18 @@ export default function SignIn() {
 
     // Re route user based on if they are tutor or lecturer
     useEffect(() => {
-        if(isLoggedIn && user) {
+        if(isLoggedIn && currentUser) {
 
             setTimeout(() => {
-                if(user.userRole == "Candidate") {
+                if(currentUser.userRole == "Candidate") {
                     router.push("tutors");
                 }
-                else if (user.userRole == "Lecturer") {
+                else if (currentUser.userRole == "Lecturer") {
                     router.push("lecturers");
                 }
             }, 2000)
         }
-    }, [isLoggedIn, user])
+    }, [isLoggedIn, currentUser])
 
     return (
         <div className="login">

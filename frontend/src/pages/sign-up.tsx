@@ -29,7 +29,9 @@ export default function SignUp() {
 
     // validate name
     const validateName = (name: string) => {
-        if (name && name.length >= 0 && name.length <= 30) {
+
+        const nameRegex = /^[A-Za-z\s]+$/;
+        if (name && name.length >= 0 && name.length <= 20 && nameRegex.test(name)) {
             return true;
         }
         return false;
@@ -128,6 +130,7 @@ export default function SignUp() {
                     name="name"
                     placeholder="Name"
                     required
+                    maxLength={20}
                     value={form.name}
                     onChange={handleChange}/>
                     {errors.name && (<p className="error">{errors.name}</p>)}

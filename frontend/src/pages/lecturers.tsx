@@ -21,7 +21,7 @@ const Lecturers: React.FC = () => {
     const [sortByAvailabilities, setSortByAvailabilites] = useState<string>('');
 
     // Context initializations
-    const { user } = useAuth();
+    const { currentUser } = useAuth();
     const { applicants: allApplicants, updateApplicant } = useData();
 
     // Update course list on mount
@@ -314,7 +314,7 @@ const Lecturers: React.FC = () => {
 
     
     return (
-        user?.type !== "lecturer" ? ( <div> Please sign in as a lecturer to view this page </div> ) :
+        currentUser?.userRole !== "lecturer" ? ( <div> Please sign in as a lecturer to view this page </div> ) :
         (
         <div className="main">
             <div className="lecturers-grid">
