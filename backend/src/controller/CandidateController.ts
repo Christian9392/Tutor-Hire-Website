@@ -8,19 +8,7 @@ export class CandidateController {
     private userRepo = AppDataSource.getRepository(User);
     private applicationRepo = AppDataSource.getRepository(Application);
     
-    async getAllCandidates(req: Request, res: Response) {
-        try {
-            const candidates = await this.userRepo.find({
-                where: { candidate: { user: { user_id: 1 } } },
-                relations: ["candidate", "candidate.applications"]
-            });
-            return res.json(candidates);
-        } catch (error) {
-            return res.status(500).json({ message: "Error fetching candidates", error });
-        }
-    }
-
-    async getOne(req: Request, res: Response) {
+    async getCandidateById(req: Request, res: Response) {
         const candidateId = parseInt(req.params.id);
 
         if (isNaN(candidateId)) {
@@ -43,5 +31,62 @@ export class CandidateController {
         }
     }
 
-    
+    async getCandidateApplications(req: Request, res: Response) {
+        const candidateId = parseInt(req.params.id);
+
+        if (isNaN(candidateId)) {
+            return res.status(400).json({ message: "Invalid candidate ID" });
+        }
+
+        try {
+            // find all applications for the candidate
+            const applications = await this.applicationRepo.find({
+                where: { candidate: { candidate_id: candidateId } },
+                relations: ["course", "applicationReviews"]
+            });
+
+            if (!applications) {
+                return res.status(404).json({ message: "No applications found for this candidate" });
+            }
+
+            return res.json(applications);
+        } catch (error) {
+            return res.status(500).json({ message: "Error fetching applications", error });
+        }
+    }
+
+    async getApplicationStatus(req: Request, res: Response) {
+        const candidateId = parseInt(req.params.candidateId);
+        const applicationId = parseInt(req.params.applicationId);
+
+        if (isNaN(candidateId) || isNaN(applicationId)) {
+            return res.status(400).json({ message: "Invalid candidate ID or application ID" });
+        }
+
+        try {
+            // find the specific application and its reviews
+            const application = await this.applicationRepo.findOne({
+                where: {
+                    application_id: applicationId,
+                    candidate: { candidate_id: candidateId }
+                },
+                relations: ["applicationReviews", "course"]
+            });
+
+            if (!application) {
+                return res.status(404).json({ message: "Application not found" });
+            }
+
+            // return application status information
+            const statusInfo = {
+                applicationId: application.application_id,
+                course: application.course,
+                reviews: application.applicationReviews,
+            };
+
+            return res.json(statusInfo);
+        } catch (error) {
+            return res.status(500).json({ message: "Error fetching application status", error });
+        }
+    }
 }

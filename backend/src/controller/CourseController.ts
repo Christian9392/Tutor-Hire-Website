@@ -20,7 +20,7 @@ export class CourseController {
         }
     }
 
-    async getOne(req: Request, res: Response) {
+    async getCourseById(req: Request, res: Response) {
         try {
             const courseId = parseInt(req.params.id);
             
@@ -178,7 +178,7 @@ export class CourseController {
                 return res.status(404).json({ message: "Course not found" });
             }
 
-            // Check if course has applications before deletion
+            // check if course has applications before deletion
             if (course.applications && course.applications.length > 0) {
                 return res.status(400).json({ 
                     message: "Cannot delete course with existing applications. Please remove applications first." 
@@ -190,6 +190,41 @@ export class CourseController {
         } catch (error) {
             console.error('Error deleting course:', error);
             return res.status(500).json({ message: "Error deleting course", error });
+        }
+    }
+
+    async getCourseByLecturer(req: Request, res: Response) {
+        try {
+            const lecturerId = parseInt(req.params.lecturerId);
+            
+            if (isNaN(lecturerId)) {
+                return res.status(400).json({ message: "Invalid lecturer ID" });
+            }
+
+            // check if lecturer exists
+            const lecturer = await this.lecturerRepo.findOne({
+                where: { lecturer_id: lecturerId }
+            });
+
+            if (!lecturer) {
+                return res.status(404).json({ message: "Lecturer not found" });
+            }
+
+            // find all courses assigned to the lecturer
+            const courses = await this.courseRepo
+                .createQueryBuilder("course")
+                .innerJoinAndSelect("course.lecturers", "lecturer")
+                .where("lecturer.lecturer_id = :lecturerId", { lecturerId })
+                .getMany();
+
+            if (!courses || courses.length === 0) {
+                return res.status(404).json({ message: "No courses found for this lecturer" });
+            }
+
+            return res.json(courses);
+        } catch (error) {
+            console.error('Error fetching courses by lecturer:', error);
+            return res.status(500).json({ message: "Error fetching courses", error });
         }
     }
 }
