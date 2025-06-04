@@ -14,6 +14,7 @@ export default function SignUp() {
 
     const [form, setForm] = useState<Form>({ email: "", name: "", roleType: "", password: "", confirmPassword: ""});
     const [errors, setErrors] = useState({ email: "", name: "", roleType: "", password: "", confirmPassword: "", errorMessage: ""});
+    const [registerSuccess, setRegisterSuccess] = useState<boolean>(false);
     const router = useRouter();
 
     function handleChange(e: ChangeEvent<HTMLInputElement>) {
@@ -115,11 +116,21 @@ export default function SignUp() {
         // setTimeout(() => {
         //     router.push("sign-in");
         // }, 2000)
-        router.push("sign-in");
+
+        setRegisterSuccess(true);
+        setTimeout(() => {
+            router.push("sign-in");
+        }, 2000)
     }
 
     return (
+        
         <div className="login">
+
+            {registerSuccess ? (
+                <div className="login-item">Successful registration. Redirecting...</div>
+            ) : (
+
             <div className="login-form">
                 <h2 className="login-heading">Register</h2>
 
@@ -179,6 +190,8 @@ export default function SignUp() {
 
                 <a className="login-registerbtn" href="sign-in">Already have an account? Login here.</a>
             </div>
+
+            )}
         </div>
     );
 }

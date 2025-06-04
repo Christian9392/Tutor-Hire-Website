@@ -1,11 +1,11 @@
 import React, { createContext, useContext, useEffect, useState } from "react";
-import { UserDTO } from "../types/user";
+import { UserData } from "../types/user";
 import userService from "@/services/userService";
 
 
 interface AuthContextType {
   // user: number | null;
-  currentUser: UserDTO | null;
+  currentUser: UserData | null;
   // users: User[];
   login: (email: string, password: string) => Promise<boolean>;
   logout: () => void;
@@ -14,7 +14,7 @@ interface AuthContextType {
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
-  const [currentUser, setCurrentUser] = useState<UserDTO | null>(null);
+  const [currentUser, setCurrentUser] = useState<UserData | null>(null);
 
   //fetch current user upon mount
   useEffect(() => {

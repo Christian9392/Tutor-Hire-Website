@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { useRouter } from "next/router";
 import userService from "@/services/userService";
-import { ProfileDTO } from "@/types/user";
+import { ProfileData } from "@/types/user";
 import { useAuth } from "../../context/AuthContext";
 import Section from "@/components/Section";
 import { error } from "console";
@@ -12,7 +12,7 @@ export default function Profile() {
     const router = useRouter();
     const { currentUser } = useAuth();
     const { id } = router.query;
-    const [ user, setUser] = useState<ProfileDTO>();
+    const [ user, setUser] = useState<ProfileData>();
 
     const [loading, setLoading] = useState<boolean>(true); 
     const [ errorMessage, setErrorMessage ] = useState<string>("");
@@ -43,7 +43,7 @@ export default function Profile() {
         try {
 
             // Check that current logged in user only has access to this page
-            const data: ProfileDTO = await userService.getProfileDTO(id as string);
+            const data: ProfileData = await userService.getProfileDTO(id as string);
             if (data?.user_id === currentUser?.user_id) {
                 setErrorMessage("");
                 setUser(data)

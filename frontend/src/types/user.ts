@@ -1,10 +1,10 @@
 
-export interface UserDTO {
+export interface UserData {
     user_id: number;
     userRole: string;
 }
 
-export interface ProfileDTO {
+export interface ProfileData {
     user_id: number
     email: string;
     joinDate: Date;
