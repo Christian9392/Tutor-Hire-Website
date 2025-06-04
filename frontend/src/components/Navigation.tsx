@@ -1,7 +1,7 @@
 import React from "react";
 import { useAuth } from "../context/AuthContext";
 import Link from "next/link";
-import { FaGraduationCap, FaChalkboardTeacher, FaUserGraduate, FaCalendarAlt, FaSignOutAlt } from "react-icons/fa";
+import { FaGraduationCap, FaChalkboardTeacher, FaUserGraduate, FaCalendarAlt, FaSignOutAlt, FaUserAlt } from "react-icons/fa";
 
 const Navigation = () => {
 
@@ -31,10 +31,17 @@ const Navigation = () => {
         		)}	
 
 				{currentUser ? (
-					<li className="nav-item">
-						<Link href="/" onClick={logout} className="nav-link">
-						<span className="nav-icon"><FaSignOutAlt /></span> Sign out </Link>
-					</li>
+					<>
+						<li className="nav-item">
+							<Link href="/" onClick={logout} className="nav-link">
+							<span className="nav-icon"><FaSignOutAlt /></span> Sign out </Link>
+						</li>
+
+						<li className="nav-item">
+							<Link href={`/profile/${currentUser.user_id}`} className="nav-link">
+							<span className="nav-icon"><FaUserAlt/></span> Profile </Link>
+						</li>
+					</>
 				) : (
 					<>	
 						<li className="nav-item">
