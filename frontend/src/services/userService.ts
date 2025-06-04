@@ -21,6 +21,12 @@ const userService = {
         return data;
     },
 
+    getProfileDTO: async (id: string): Promise<User> => {
+        const { data } = await axios.get(`${API_BASE_URL}/user/profile/${id}`);
+        console.log("E", data)
+        return data;
+    },
+
     getUserIdByEmailAndPassword: async (email: string, password: string): Promise<{userId: number}> => {
         const { data } = await axios.post(`${API_BASE_URL}/user/sign-in`, {email, password})
         return data;

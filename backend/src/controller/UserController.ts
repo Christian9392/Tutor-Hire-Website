@@ -15,6 +15,7 @@ export class UserController {
     private candidateRepo = AppDataSource.getRepository(Candidate);
     private lecturerRepo = AppDataSource.getRepository(Lecturer);
 
+    // Temp helper function to insert user data (and hashed passwords)
     async insertDummyData (req: Request) {
         const {name, email, password, roleType} = req.body
          const trimmedPassword = password.trim(); 
@@ -72,6 +73,7 @@ export class UserController {
         return res.json(users);
     }
 
+    // Get one user
     async getOne(req: Request, res: Response) {
         const user = await this.userRepo.findOneBy({user_id: parseInt(req.params.id)})
         if (!user) {
@@ -80,27 +82,52 @@ export class UserController {
         res.json(user);
     }
 
+    // Get user role and id only (for authcontext)
     async getUserDTO(req: Request, res: Response) {
+        try {
+            const { userRole, user_id} = await this.getUserRole(req);
+            res.json({userRole, user_id})
+        } catch (error) {
+            return res.status(500).json({ message: "Error getting user role", error });
+        }
+    }
+
+    // Get user name, email, role and join_date only (for profile)
+    async getProfileDTO(req: Request, res: Response) {
+        try {
+            const { userRole, user_id } = await this.getUserRole(req);
+
+            const user = await this.userRepo.findOneBy({user_id: parseInt(req.params.id)})
+            if (!user) {
+                return res.status(404).json({ message: "user not found" });
+            }
+
+            res.json({name: user.name, email: user.email, joinDate: user.join_date, userRole})
+
+        } catch (error) {
+            return res.status(500).json({ message: "Error getting user role", error });
+        }
+    }
+
+    // Helper function to find user role
+    async getUserRole(req: Request) {
         const user = await this.userRepo.findOne({
             where: { user_id: parseInt(req.params.id) },
             relations: ["admin", "lecturer", "candidate"]});
 
         if (!user) {
-            return res.json({ message: "User not found" });
+            throw new Error("User not found");
         }
 
-        let roleInfo = null;
+        let userRole = null;
         if (user.admin) {
-            roleInfo = "Admin";
+            userRole = "Admin";
         } else if (user.lecturer) {
-            roleInfo = "Lecturer";
+            userRole = "Lecturer";
         } else if (user.candidate) {
-            roleInfo = "Candidate";
+            userRole = "Candidate";
         }
-
-        const user_id = parseInt(req.params.id);
-        const responseData = {roleInfo, user_id };
-        res.json(responseData);
+        return { userRole, user_id: user.user_id }; 
     }
 
     async createUser (req: Request, res: Response) {
