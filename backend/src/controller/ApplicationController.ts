@@ -14,7 +14,15 @@ export class ApplicationController {
     private reviewRepo = AppDataSource.getRepository(ApplicationReview);
     
     async createApplication(req: Request, res: Response) {
-        const { candidateId, courseId, roleType, previousRoles, availability, skills, academicCredentials } = req.body;
+        const { 
+            candidateId, 
+            courseId, 
+            roleType, 
+            previousRoles, 
+            availability, 
+            skills, 
+            academicCredentials 
+        } = req.body;
 
         if (!candidateId || !courseId || !roleType) {
             return res.status(400).json({ message: "Missing required fields" });
@@ -22,8 +30,8 @@ export class ApplicationController {
 
         try {
             // verify candidate and course exist
-            const candidate = await this.candidateRepo.findOneBy({ candidate_id: candidateId });
-            const course = await this.courseRepo.findOneBy({ course_id: courseId });
+            const candidate = await this.candidateRepo.findOneBy({ candidate_id: parseInt(candidateId) });
+            const course = await this.courseRepo.findOneBy({ course_id: parseInt(courseId) });
 
             if (!candidate || !course) {
                 return res.status(404).json({ message: "Candidate or Course not found" });

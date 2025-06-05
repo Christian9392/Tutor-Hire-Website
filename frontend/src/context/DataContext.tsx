@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useEffect, useState } from "react";
 import { Course, CourseList } from "../types/course";
 import { Applicant, ApplicantList } from "../types/applicant";
+import applicationService from "../services/applicationService";
 
 export interface DataContextType {
     courses: Course[];
@@ -45,12 +46,13 @@ export function DataProvider({children}: {children: React.ReactNode}) {
         }, []);
     
      // add a new applicant
-     const addApplicant = (newApplicant: Applicant) => {
-        setApplicants((prevApplicants) => {
-            const allApplicants = [...prevApplicants, newApplicant];
-            localStorage.setItem('applicants', JSON.stringify(allApplicants));
-            return allApplicants;
-        });
+     const addApplicant = async (newApplicant: Applicant) => {
+        try {
+            const savedApplication = await applicationService.createApplication(newApplicant);
+            setApplicants(prev => [...prev, savedApplication])
+        } catch (error) {
+            console.error("Error creating application:", error);
+        }
     };
 
     // find total applicants
@@ -59,17 +61,13 @@ export function DataProvider({children}: {children: React.ReactNode}) {
     }
 
     // update an existing applicant
-    const updateApplicant = (id: string, updatedApplicant: Partial<Applicant>) => {
-        setApplicants((prevApplicants) =>
-            prevApplicants.map((applicant) =>
-                applicant.applicantID === id ? { ...applicant, ...updatedApplicant } : applicant
-            )
-        );
-        // Update localStorage 
-        const updatedApplicants = applicants.map((applicant) =>
-            applicant.applicantID === id ? { ...applicant, ...updatedApplicant } : applicant
-        );
-        localStorage.setItem('applicants', JSON.stringify(updatedApplicants));
+    const updateApplicant = async (id: string, updatedApplicant: Partial<Applicant>) => {
+        try {
+            const updatedApplication = await applicationService.updateApplication(id, updatedApplicant);
+            setApplicants(prev => prev.map(app => app.applicantID === id ? updatedApplication : app));
+        } catch (error) {
+            console.error("Error updating application:", error);
+        }
     };
 
 

@@ -177,9 +177,8 @@ export default function Tutor() {
             
             // Create new applicant object with required fields
             const newApplicant: Applicant = {
-                applicantID: `temp-${Date.now()}`, // Temporary ID, will be replaced by backend
-                tutorName: user?.name || 'Unknown',
                 tutorID: user?.user_id || 'unknown',
+                tutorName: user?.name || 'Unknown',
                 tutorEmail: user?.email || 'no-email@example.com',
                 courseCode: selectedCourse,
                 roleType: selectedRole as 'tutor' | 'lab-assistant',
@@ -207,7 +206,7 @@ export default function Tutor() {
             
         } catch (error) {
             console.error('Error submitting application:', error);
-            // You could add error state handling here
+            setErrors(prev => ({...prev, submit: "Failed to submit application. Please try again."}));
         } finally {
             setIsSubmitting(false);
         }

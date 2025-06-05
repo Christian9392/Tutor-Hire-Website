@@ -1,15 +1,11 @@
 import { Request, Response } from "express";
 import { AppDataSource } from "../data-source";
-import { User } from "src/entity/User";
-import { Course } from "src/entity/Course";
 import { ApplicationReview } from "src/entity/ApplicationReview";
 import { Lecturer } from "src/entity/Lecturer";
-import { parse } from "path";
+
 
 export class LecturerController {
     // initiliase repo isntances
-    private userRepo = AppDataSource.getRepository(User);
-    private courseRepo = AppDataSource.getRepository(Course);
     private applicationReviewRepo = AppDataSource.getRepository(ApplicationReview);
     private lecturerRepo = AppDataSource.getRepository(Lecturer);
 
