@@ -1,7 +1,6 @@
 import { useAuth } from "../context/AuthContext";
 import { useState, useEffect } from "react";
 import { useData } from "../context/DataContext";
-import { Course } from "../types/course";
 import { Applicant } from "../types/applicant";
 import { useNavigate } from 'react-router-dom';
 

@@ -1,7 +1,7 @@
 import { Request, Response } from "express";
 import { AppDataSource } from "../data-source";
-import { User } from "src/entity/User";
-import { Application } from "src/entity/Application";
+import { User } from "../entity/User";
+import { Application } from "../entity/Application";
 
 export class CandidateController {
     // initialise repo instances

@@ -1,10 +1,9 @@
 import { Request, Response } from "express";
 import { AppDataSource } from "../data-source";
-import { Candidate } from "src/entity/Candidate";
-import { ApplicationReview } from "src/entity/ApplicationReview";
-import { CandidateType } from "../enums/CandidateType";
-import { Course } from "src/entity/Course";
-import { Application } from "src/entity/Application";
+import { Candidate } from "../entity/Candidate";
+import { ApplicationReview } from "../entity/ApplicationReview";
+import { Course } from "../entity/Course";
+import { Application } from "../entity/Application";
 
 export class ApplicationController {
     // initialise repo instances

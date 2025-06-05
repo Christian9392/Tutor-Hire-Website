@@ -4,7 +4,7 @@ import { Course } from "../types/course";
 import { useData } from "../context/DataContext";
 import { Applicant } from "@/types/applicant";
 import { ApplicationReview } from "../types/applicationReview";
-import { User } from "@/types/user";
+import { User } from "../types/user";
 import lecturerService from "@/services/lecturerService";
 import Section from "@/components/Section";
 import { parse } from "path";
@@ -241,13 +241,13 @@ const Lecturers: React.FC = () => {
     // DI part, applicants by most, least and none
     const getMostChosenApplicants = () => {
         const sortedApplicants = [...allApplicants];
-        sortedApplicants.sort((a, b) => b.timesChosen - a.timesChosen); 
+        sortedApplicants.sort((a, b) => (b.timesChosen ?? 0) - (a.timesChosen ?? 0)); 
         return sortedApplicants;
     };
 
     const getLeastChosenApplicants = () => {
         const sortedApplicants = [...allApplicants]; 
-        sortedApplicants.sort((a, b) => a.timesChosen - b.timesChosen); 
+        sortedApplicants.sort((a, b) => (a.timesChosen ?? 0) - (b.timesChosen ?? 0)); 
         return sortedApplicants;
     };
 
@@ -261,7 +261,7 @@ const Lecturers: React.FC = () => {
 
     
     return (
-        user?.type !== "lecturer" ? ( <div> Please sign in as a lecturer to view this page </div> ) :
+        user?.type !== "lecturer"  ? ( <div> Please sign in as a lecturer to view this page </div> ) :
         (
         <div className="main">
             <div className="lecturers-grid">
@@ -389,7 +389,7 @@ const Lecturers: React.FC = () => {
                                                     <h3>Your Comments:</h3>
                                                     <textarea
                                                         id={`comments-${applicant.applicantID}`}
-                                                        value={applicant.comments?.[user?.id] || ''}
+                                                        value={applicant.comments?.[user?.user_id] || ''}
                                                         onChange={(e) => updateComments(applicant.applicantID ?? '', e.target.value)}
                                                         rows={3}
                                                     />

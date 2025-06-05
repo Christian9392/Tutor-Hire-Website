@@ -1,7 +1,7 @@
 import { Request, Response } from "express";
 import { AppDataSource } from "../data-source";
-import { ApplicationReview } from "src/entity/ApplicationReview";
-import { Lecturer } from "src/entity/Lecturer";
+import { ApplicationReview } from "../entity/ApplicationReview";
+import { Lecturer } from "../entity/Lecturer";
 
 
 export class LecturerController {
