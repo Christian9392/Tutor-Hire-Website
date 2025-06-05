@@ -8,14 +8,14 @@ export class User {
   @PrimaryGeneratedColumn({type: "int"})
   user_id: number;
 
-  @Column({type: "varchar", length: 40, unique: true})
-  email: string;
+  @Column({type: "varchar", length: 20, unique: true})
+  username: string;
 
   @Column({ type: "varchar", length: 150 })
   password_hashed: string;
-
-  @Column({ type: "varchar", length: 20 })
-  name: string;
+  
+  @Column({ type: "varchar", length: 40 })
+  email: string;
 
   @CreateDateColumn({ type: "datetime" })
   join_date: Date;

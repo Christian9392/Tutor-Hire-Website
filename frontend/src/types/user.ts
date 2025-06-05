@@ -6,8 +6,8 @@ export interface UserData {
 
 export interface ProfileData {
     user_id: number
+    username: string,
     email: string;
     joinDate: Date;
-    name: string,
     userRole: string;
 }

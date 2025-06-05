@@ -5,15 +5,15 @@ import userService from "@/services/userService";
 export default function SignUp() {
 
     interface Form {
+        username: string;
         email: string;
-        name: string;
         roleType: string;
         password: string;
         confirmPassword: string;
     }
 
-    const [form, setForm] = useState<Form>({ email: "", name: "", roleType: "", password: "", confirmPassword: ""});
-    const [errors, setErrors] = useState({ email: "", name: "", roleType: "", password: "", confirmPassword: "", errorMessage: ""});
+    const [form, setForm] = useState<Form>({ username: "", email: "", roleType: "", password: "", confirmPassword: ""});
+    const [errors, setErrors] = useState({ username: "", email: "", roleType: "", password: "", confirmPassword: "", errorMessage: ""});
     const [registerSuccess, setRegisterSuccess] = useState<boolean>(false);
     const router = useRouter();
 
@@ -28,10 +28,9 @@ export default function SignUp() {
         setForm((prevState) => ({...prevState, [name]: value}))
     }
 
-    // validate name
-    const validateName = (name: string) => {
-
-        const nameRegex = /^[A-Za-z\s]+$/;
+    // validate username
+      const validateUsername = (name: string) => {
+        const nameRegex = /^[A-Za-z0-9\s]+$/;
         if (name && name.length >= 0 && name.length <= 20 && nameRegex.test(name)) {
             return true;
         }
@@ -74,12 +73,12 @@ export default function SignUp() {
     async function handleSubmit(e: FormEvent) {
         e.preventDefault();
 
-        setErrors({ email: "", name: "", roleType: "", password: "", confirmPassword: "", errorMessage: ""});
+        setErrors({ username: "", email: "", roleType: "", password: "", confirmPassword: "", errorMessage: ""});
 
 
         // Validate name
-        if (!validateName(form.name)) {
-            setErrors((prev) => ({...prev, name: "Please enter a valid name"}));
+        if (!validateUsername(form.username)) {
+            setErrors((prev) => ({...prev, username: "Please enter a valid username"}));
             return;
         }
         
@@ -107,7 +106,7 @@ export default function SignUp() {
         }
 
         // Create user
-        const success = await userService.createUser(form.email, form.password, form.name, form.roleType);
+        const success = await userService.createUser(form.username, form.password, form.email, form.roleType);
         if (!success) {
             setErrors((prev) => ({...prev, errorMessage: "Error creating user"}));
         }
@@ -137,14 +136,14 @@ export default function SignUp() {
                 {errors.errorMessage && (<div className="error">{errors.errorMessage}</div>)}
 
                 <input className="login-input"
-                    type="name"
-                    name="name"
-                    placeholder="Name"
+                    type="username"
+                    name="username"
+                    placeholder="Username"
                     required
                     maxLength={20}
-                    value={form.name}
+                    value={form.username}
                     onChange={handleChange}/>
-                    {errors.name && (<p className="error">{errors.name}</p>)}
+                    {errors.username && (<p className="error">{errors.username}</p>)}
 
                 <input className="login-input"
                     type="email"

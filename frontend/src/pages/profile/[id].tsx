@@ -78,7 +78,7 @@ export default function Profile() {
 
             <div className="main">
                 
-                <Section title={`Welcome ${user?.name}`}> </Section>
+                <Section title={`Welcome ${user?.username}`}> </Section>
 
                 <Section title="Profile">
                     <div>
@@ -90,7 +90,7 @@ export default function Profile() {
 
                 <Section title={`${user?.userRole}'s Page`}>
                     <div>
-                        <a href="../tutors">Candidates page</a>
+                        {user?.userRole === "Candidate" ? <a href="../tutors">Candidate's Page</a> : <a href="../lecturers">Lecturer's Page</a>}
                     </div>
                 </Section>
             </div>

@@ -5,11 +5,11 @@ import { useRouter } from "next/router";
 export default function SignIn() {
 
     interface Form {
-        email: string;
+        username: string;
         password: string
     }
 
-    const [form, setForm] = useState<Form>({ email: "", password: ""});
+    const [form, setForm] = useState<Form>({ username: "", password: ""});
     const [isLoggedIn, setIsLoggedIn] = useState<boolean>(false);
     const router = useRouter();
     const { login, currentUser } = useAuth();
@@ -20,16 +20,19 @@ export default function SignIn() {
     }
 
     const [errors, setErrors] = useState({
-        email: "",
+        username: "",
         password: "",
         message: ""
       });
 
-    const validateEmail = (email: string) => {
-        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-        return emailRegex.test(email);
-      };
-    
+      const validateUsername = (name: string) => {
+        const nameRegex = /^[A-Za-z0-9\s]+$/;
+        if (name && name.length >= 0 && name.length <= 20 && nameRegex.test(name)) {
+            return true;
+        }
+        return false;
+    }
+
       const validatePassword = (password: string) => {
         const hasUpperCase = /[A-Z]/.test(password);
         const hasLowerCase = /[a-z]/.test(password);
@@ -42,13 +45,13 @@ export default function SignIn() {
     async function handleSubmit(e: FormEvent) {
         e.preventDefault();
 
-        setErrors({email: "", password: "", message: ""});
+        setErrors({username: "", password: "", message: ""});
 
-        // Validate email
-        if (!validateEmail(form.email)) {
+        // Validate username
+        if (!validateUsername(form.username)) {
             setErrors((prev) => ({
             ...prev,
-            email: "Please enter a valid email address",
+            username: "Please enter a valid username",
             }));
             return;
         }
@@ -64,7 +67,7 @@ export default function SignIn() {
         }
 
         // Check if user credentials exist and are correct
-        const success = await login(form.email, form.password);
+        const success = await login(form.username, form.password);
         if (!success) {
             setErrors((prev) => ({...prev, message: "Invalid username or password. Please try again"}));
 
@@ -98,13 +101,14 @@ export default function SignIn() {
                     {errors.message && (<div className="error">{errors.message}</div>)}
 
                     <input className="login-input"
-                        type="email"
-                        name="email"
-                        placeholder="Email"
+                        type="username"
+                        name="username"
+                        placeholder="Username"
                         required
-                        value={form.email}
+                        maxLength={20}
+                        value={form.username}
                         onChange={handleChange}/>
-                        {errors.email && (<p className="error">{errors.email}</p>)}
+                        {errors.username && (<p className="error">{errors.username}</p>)}
 
                     <input className="login-input"
                         id="password"

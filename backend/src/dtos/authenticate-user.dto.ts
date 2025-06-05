@@ -4,8 +4,9 @@ export class AuthenticateUserDTO {
 
     @IsString()
     @IsNotEmpty()
-    @IsEmail()
-    email: string;
+    @MaxLength(20)
+    @Matches(/^[A-Za-z0-9\s]+$/)
+    username: string;
 
     @IsString()
     @IsNotEmpty()

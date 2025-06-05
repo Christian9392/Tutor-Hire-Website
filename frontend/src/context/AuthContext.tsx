@@ -27,12 +27,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
 
-  const login = async (email: string, password: string): Promise<boolean> => {
+  const login = async (username: string, password: string): Promise<boolean> => {
 
     try {
       
       // Find user ID from form email and password
-      const response = await userService.getUserIdByEmailAndPassword(email, password);
+      const response = await userService.getUserIdByUsernameAndPassword(username, password);
       if (!response || !response.userId) {
         return false;
       }

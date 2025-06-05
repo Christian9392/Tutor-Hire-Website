@@ -16,15 +16,15 @@ export class UserController {
 
     // Temp helper function to insert user data (and hashed passwords)
     async insertDummyData (req: Request) {
-        const {name, email, password, roleType} = req.body
-         const trimmedPassword = password.trim();
+        const {username, password, email, roleType} = req.body
+        const trimmedPassword = password.trim();
         let password_hashed = null;
         try {
             password_hashed = await argon2.hash(trimmedPassword);
         } catch (error) {
             throw new Error("Error hashing password");
         }
-        const user = this.userRepo.create({email, password_hashed, name});
+        const user = this.userRepo.create({username, password_hashed, email});
         try {
             const savedUser = await this.userRepo.save(user);
 
@@ -51,12 +51,19 @@ export class UserController {
     //TEMP CODE TO INSERT USERS -------------------------------------------------------------------------------------------
     // Go to localhost:3001/api/insertdummydata and it will auto insert users , MAKE SURE YOU DROP ALL TABLES FIRST
     async insertUserData (req: Request, res: Response) {
+        // const dummyUsers = [
+        //     { email: 'test@test.com', password: 'Test123!', name: 'dev', roleType: "Admin" },
+        //     { email: 'johnsmith@teachteam.com', password: 'JohnSmith12@', name: 'John Smith', roleType: "Candidate" },
+        //     { email: 'janegold@teachteam.com', password: 'JaneGold12@', name: 'Jane Gold', roleType: "Candidate" },
+        //     { email: 'markgrayson@teachteam.com', password: 'MarkGrayson12@', name: 'Mark Grayson', roleType: "Lecturer" },
+        //     { email: 'rizzler@teachteam.com', password: 'RizzLer12@', name: 'Rizz Ler', roleType: "Lecturer" }
+        // ];
         const dummyUsers = [
-            { email: 'test@test.com', password: 'Test123!', name: 'dev', roleType: "Admin" },
-            { email: 'johnsmith@teachteam.com', password: 'JohnSmith12@', name: 'John Smith', roleType: "Candidate" },
-            { email: 'janegold@teachteam.com', password: 'JaneGold12@', name: 'Jane Gold', roleType: "Candidate" },
-            { email: 'markgrayson@teachteam.com', password: 'MarkGrayson12@', name: 'Mark Grayson', roleType: "Lecturer" },
-            { email: 'rizzler@teachteam.com', password: 'RizzLer12@', name: 'Rizz Ler', roleType: "Lecturer" }
+            { username: 'admin', password: 'admin', email: 'admin@admin.com', roleType: "Admin" },
+            { username: 'JohnSmith12', password: 'JohnSmith12@', email: 'johnsmith@teachteam.com', roleType: "Candidate" },
+            { username: 'JaneGold12@', password: 'JaneGold12@', email: 'janegold@teachteam.com', roleType: "Candidate" },
+            { username: 'MarkGrayson12', password: 'MarkGrayson12@', email: 'markgrayson@teachteam.com', roleType: "Lecturer" },
+            { username: 'RizzLer12', password: 'RizzLer12@', email: 'rizzler@teachteam.com', roleType: "Lecturer" }
         ];
         for (const userData of dummyUsers) {
             try {
@@ -87,7 +94,7 @@ export class UserController {
         }
     }
 
-    // Get user name, email, role and join_date only (for profile)
+    // Get user username, name, email, role and join_date only (for profile)
     async getProfileDTO(req: Request, res: Response) {
         try {
             const userId = parseInt(req.params.id);
@@ -103,7 +110,7 @@ export class UserController {
                 return res.status(404).json({ message: "User not found" });
             }
 
-            res.json({user_id: userId, name: user.name, email: user.email, joinDate: user.join_date, userRole})
+            res.json({user_id: userId, username: user.username, email: user.email, joinDate: user.join_date, userRole})
 
         } catch (error) {
             console.error("Error in getProfileDTO:", error);
@@ -140,7 +147,7 @@ export class UserController {
 
     async createUser (req: Request, res: Response) {
     // async createUser (req: Request) {
-        const {name, email, password, roleType} = req.body
+        const {username, password, email, roleType} = req.body
         const trimmedPassword = password.trim();
 
         // Hash the password
@@ -153,13 +160,12 @@ export class UserController {
         }
 
         // create user object and add foreign key
-        const user = this.userRepo.create({email, password_hashed, name});
+        const user = this.userRepo.create({username, password_hashed, email});
 
         try {
             const savedUser = await this.userRepo.save(user);
 
             let role = null;
-            console.log(roleType, name, email, password)
             if (roleType === "Admin") {
                 const admin = this.adminRepo.create({user: savedUser});
                 role = await this.adminRepo.save(admin);
@@ -182,9 +188,9 @@ export class UserController {
     }
 
     async authenticateUser(req: Request, res: Response) {
-        const {email, password} = req.body;
+        const {username, password} = req.body;
         // verify email exists
-        const user = await this.userRepo.findOne({ where: { email } });
+        const user = await this.userRepo.findOne({ where: { username } });
         if (!user) {
             return res.json({ message: "Invalid email" });
         }

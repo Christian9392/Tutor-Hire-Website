@@ -6,17 +6,18 @@ export class CreateUserDTO {
     @IsNotEmpty()
     @MinLength(0)
     @MaxLength(20)
-    name: string;
-
-    @IsString()
-    @IsNotEmpty()
-    @IsEmail()
-    email: string;
+    @Matches(/^[A-Za-z0-9\s]+$/)
+    username: string;
 
     @IsString()
     @IsNotEmpty()
     @Matches(/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,}$/)
     password: string;
+
+    @IsString()
+    @IsNotEmpty()
+    @IsEmail()
+    email: string;
 
     @IsString()
     @IsNotEmpty()
