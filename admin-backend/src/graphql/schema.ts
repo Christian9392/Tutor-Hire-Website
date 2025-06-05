@@ -4,9 +4,9 @@ export const typeDefs = gql `
 
     type User {
         user_id: ID!
-        email: String!
+        username: String!
         password_hashed: String
-        name: String
+        email: String
         join_date: String
         admin: Admin
     }
@@ -18,6 +18,7 @@ export const typeDefs = gql `
 
     type Query {
         admin(id: ID!): Admin!
+        authenticateUser(username: String!, password: String!): User
     }
 
 
