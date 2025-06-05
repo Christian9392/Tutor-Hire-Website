@@ -5,10 +5,13 @@ import cors from "cors";
 const app = express();
 const PORT = process.env.PORT || 3001;
 import userRoutes from "./routes/user.routes";
+import apiRoutes from "./routes/api.routes";
 
 app.use(cors());
 app.use(express.json());
 app.use("/api/user", userRoutes);
+app.use("/api", apiRoutes);
+
 
 AppDataSource.initialize()
   .then(() => {
