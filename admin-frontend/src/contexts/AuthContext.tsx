@@ -14,18 +14,14 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const [currentAdmin, setCurrentAdmin] = useState<Admin | null>(null);
-
-
   const login = async (username: string, password: string): Promise<boolean> => {
 
     try {
         // authenticate user
-        const data = await adminService.authenticateUser(username, password);
-        console.log("SSS", currentAdmin)
-        console.log("a", data)
+        const data = await adminService.authenticateAdmin(username, password);
         if (data) {
             setCurrentAdmin(data)
-            console.log("e",data)
+            console.log(data)
             return true;
         }
         setCurrentAdmin(null);

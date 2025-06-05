@@ -1,20 +1,26 @@
 import { Admin } from "../entity/Admin";
 import { User } from "../entity/User";
+import { Candidate } from "../entity/Candidate";
 import { AppDataSource } from "../data-source";
 import * as argon2 from "argon2";
 
 const userRepo = AppDataSource.getRepository(User)
 const adminRepo = AppDataSource.getRepository(Admin)
+const candidateRepo = AppDataSource.getRepository(Candidate)
 
 
 export const resolvers = {
   Query: {
 
+    // Admins 
+    // ---------------------------------------------------------------------------------------------
+    // Get admin
     admin: async (_: any, { id }: { id: string }) => {
       return await adminRepo.findOne({ where: { admin_id: parseInt(id) }, relations: ["user"] });
     },
 
-    authenticateUser: async (_: any, { username, password }: {username: string, password: string}) => {
+    // Find admin with correct password and login (no lecturers or candidates)
+    authenticateAdmin: async (_: any, { username, password }: {username: string, password: string}) => {
 
       // First check if user exists
       const user = await userRepo.findOne({ where: { username } });
@@ -23,6 +29,7 @@ export const resolvers = {
         return null;
       }
 
+      // Verify password through argon2
       const passwordTrimmed = password.trim();
       try {
         if (await argon2.verify(user.password_hashed, passwordTrimmed)) {
@@ -30,7 +37,7 @@ export const resolvers = {
             where: { user: { user_id: user.user_id } },
             relations: ["user"],
           });
-          return admin?.user;
+          return admin;
         }
         else {
           console.log("invalid username")
@@ -39,6 +46,23 @@ export const resolvers = {
       } catch (error) {
         console.log("Error authenticating user", error);
       }
-    }
+    },
+
+    // Users
+    // ---------------------------------------------------------------------------------------------
+    // Get all users
+    users: async () => {
+      return await userRepo.find();
+    },
+
+    // Candidate
+    // ---------------------------------------------------------------------------------------------
+    // Get candidate
+    // candidate: async (_: any, { id }: { id: string }) => {
+    //   return await candidateRepo.findOne({ where: { candidate_id: parseInt(id) }, relations: ["user"] });
+    // },
+    candidates: async () => {
+      return await candidateRepo.find({relations: ["user"]});
+    },
   },
 };

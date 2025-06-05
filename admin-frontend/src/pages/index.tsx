@@ -56,7 +56,7 @@ export default function Home() {
   	return (
 		<div>
 			Hello world
-			{currentAdmin?.email}
+			{currentAdmin?.user.email}
 			
 			<div className="login-form">
 				<h2 className="login-heading">Admin Login</h2>
