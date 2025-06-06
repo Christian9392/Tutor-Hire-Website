@@ -1,87 +1,94 @@
-
 import { ChangeEvent, FormEvent, useEffect, useState } from "react";
-import { Admin } from "../types/types";
-import { adminService } from "../services/api";
+// import { Admin } from "../types/types"; // Not directly used in this component's logic
+// import { adminService } from "../services/api"; // Not directly used in this component's logic
 import { useAuth } from "../contexts/AuthContext";
 import { useRouter } from "next/router";
 
 export default function Home() {
-
-	interface Form {
+    interface Form {
         username: string;
         password: string
     }
 
-	const {currentAdmin, login} = useAuth();
-	const router = useRouter();
-	const [form, setForm] = useState<Form>({ username: "", password: ""});
-	const [errors, setErrors] = useState({ message: ""});
-	const [isLoggedIn, setIsLoggedIn] = useState<boolean>(false);
+    const { currentAdmin, login, isLoading } = useAuth(); // Destructure isLoading
+    const router = useRouter();
+    const [form, setForm] = useState<Form>({ username: "", password: "" });
+    const [errors, setErrors] = useState({ message: "" });
+    // const [isLoggedIn, setIsLoggedIn] = useState<boolean>(false); // This state is redundant with currentAdmin
 
-
-	function handleChange(e: ChangeEvent<HTMLInputElement>) {
-        const {name, value} = e.target;
-        setForm((prevState) => ({...prevState, [name]: value}))
+    function handleChange(e: ChangeEvent<HTMLInputElement>) {
+        const { name, value } = e.target;
+        setForm((prevState) => ({ ...prevState, [name]: value }));
     }
 
-	async function handleSubmit(e: FormEvent) {
+    async function handleSubmit(e: FormEvent) {
         e.preventDefault();
-        setErrors({message: ""});
+        setErrors({ message: "" });
 
-		if (!form.username || !form.password) {
-			setErrors((prev) => ({...prev, message: "Invalid username or password. Please try again"}));
-			return;
-		}
+        if (!form.username || !form.password) {
+            setErrors((prev) => ({ ...prev, message: "Username and password are required." })); // More specific message
+            return;
+        }
 
-        // Check if user credentials exist and are correct
-		// console.log(form.username, form.password)
         const success = await login(form.username, form.password);
         if (!success) {
-            setErrors((prev) => ({...prev, message: "Invalid username or password. Please try again"}));
-			setIsLoggedIn(false);
+            setErrors((prev) => ({ ...prev, message: "Invalid username or password. Please try again." }));
+            // setIsLoggedIn(false); // Redundant
         }
-		else {
-			setIsLoggedIn(true);
-		}
+        // else { setIsLoggedIn(true); } // Redundant, currentAdmin will update and trigger redirect
     }
 
-	// Redirect user if they are logged in 
-	useEffect(() => {
-		if (currentAdmin) {
-			router.push("/dashboard")
-		}
-	}, [currentAdmin])
+    // Redirect user if they are logged in and authentication status is determined
+    useEffect(() => {
+        if (!isLoading) { // Only run this logic once isLoading is false
+            if (currentAdmin) {
+                router.push("/dashboard");
+            }
+        }
+    }, [currentAdmin, isLoading, router]); // Added isLoading and router to dependency array
 
+    // Show loading state while authentication status is being determined
+    if (isLoading) {
+        return <div>Loading authentication status...</div>;
+    }
 
-  	return (
-		<div>
-			Hello world
-			{currentAdmin?.user.email}
-			
-			<div className="login-form">
-				<h2 className="login-heading">Admin Login</h2>
+    // If already logged in and not loading, prevent rendering login page
+    // The useEffect above will handle the redirect, this prevents a flicker
+    if (currentAdmin) {
+        return null;
+    }
 
-				{errors.message && (<div className="error">{errors.message}</div>)}
+    return (
+        <div>
+            {/* "Hello world" and email display should likely be removed from login page */}
+            {/* Hello world */}
+            {/* {currentAdmin?.user.email} */}
 
-				<input className="login-input"
-					type="username"
-					name="username"
-					placeholder="Username"
-					maxLength={20}
-					value={form.username}
-					onChange={handleChange}/>
+            <div className="login-form">
+                <h2 className="login-heading">Admin Login</h2>
 
-				<input className="login-input"
-					id="password"
-					type="password"
-					name="password"
-					placeholder="Password"
-					value={form.password}
-					onChange={handleChange}/>
+                {errors.message && (<div className="error">{errors.message}</div>)}
 
-				<button className="login-button" onClick={handleSubmit}>Login</button>
-			</div>
+                <input className="login-input"
+                    type="text" // Changed type to text for username, it's not an email field
+                    name="username"
+                    placeholder="Username"
+                    maxLength={20}
+                    value={form.username}
+                    onChange={handleChange}
+                />
 
-		</div>
-  	)
+                <input className="login-input"
+                    id="password"
+                    type="password"
+                    name="password"
+                    placeholder="Password"
+                    value={form.password}
+                    onChange={handleChange}
+                />
+
+                <button className="login-button" onClick={handleSubmit}>Login</button>
+            </div>
+        </div>
+    );
 }
