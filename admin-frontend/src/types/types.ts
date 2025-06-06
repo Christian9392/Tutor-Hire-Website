@@ -46,6 +46,13 @@ export interface Candidate {
     user: User;
 }
 
+export interface Course {
+    course_id: string;
+    course_code: string;
+    name: string;
+    semester: number;
+}
+
 // ----------------------------------------------------------
 
 // export interface Admin {

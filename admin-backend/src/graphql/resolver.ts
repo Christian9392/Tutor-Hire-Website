@@ -1,5 +1,6 @@
 import { Admin } from "../entity/Admin";
 import { User } from "../entity/User";
+import { Course } from "../entity/Course";
 import { Candidate } from "../entity/Candidate";
 import { AppDataSource } from "../data-source";
 import * as argon2 from "argon2";
@@ -7,6 +8,7 @@ import * as argon2 from "argon2";
 const userRepo = AppDataSource.getRepository(User)
 const adminRepo = AppDataSource.getRepository(Admin)
 const candidateRepo = AppDataSource.getRepository(Candidate)
+const courseRepo = AppDataSource.getRepository(Course)
 
 
 export const resolvers = {
@@ -63,6 +65,14 @@ export const resolvers = {
     // },
     candidates: async () => {
       return await candidateRepo.find({relations: ["user"]});
+    },
+
+
+    // Courses
+    // ---------------------------------------------------------------------------------------------
+    // Return courses given a semester
+     coursesBySem: async (_: any, { semester }: { semester: number }) => {
+      return await courseRepo.find({ where: { semester }});
     },
   },
 };

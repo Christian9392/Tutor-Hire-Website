@@ -1,6 +1,6 @@
 import { gql } from "@apollo/client";
 import { client } from "./apollo-client";
-import {Admin, Candidate} from "../types/types";
+import {Admin, Candidate, Course} from "../types/types";
 
 
 // // GraphQL Queries
@@ -55,6 +55,17 @@ const GET_CANDIDATES = gql`
   }
 `;
 
+const GET_COURSES_BY_SEM = gql`
+  query GetCoursesBySem($semester: Int) {
+    coursesBySem(semester: $semester) {
+      course_id
+      course_code
+      name
+      semester
+    }
+  }
+`;
+
 
 export const adminService = {
 //     getAdmin: async (id: string): Promise<Admin> => {
@@ -79,4 +90,12 @@ export const candidateService = {
     const { data } = await client.query({ query: GET_CANDIDATES });
     return data.candidates;
   },
+}
+
+export const courseService = {
+  getCoursesBySem: async (semester: number): Promise<Course[]> => {
+    const { data } = await client.query({query: GET_COURSES_BY_SEM, variables: {semester} })
+    console.log(data)
+    return data.coursesBySem
+  }
 }

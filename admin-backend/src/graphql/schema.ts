@@ -26,6 +26,31 @@ export const typeDefs = gql `
     type Application {
         application_id: ID!
     }
+    
+    type Lecturer {
+        lecturer_id: ID!
+        user: User
+        applicationReviews: [ApplicationReview]
+        courses: [Course]
+    }
+
+    type Course {
+        course_id: ID!
+        course_code: String
+        name: String
+        semester: Int
+        applications: [Application]
+        lecturers: [Lecturer]
+    }
+
+    type ApplicationReview {
+        application_review_id: ID!
+        selected: Boolean!
+        ranking: String!
+        comment: String!
+        lecturer: Lecturer!
+        application: Application!
+    }
 
 
     type Query {
@@ -34,6 +59,8 @@ export const typeDefs = gql `
 
         users: [User!]!
         candidates: [Candidate]
+
+        coursesBySem(semester: Int): [Course]
     }
 
 

@@ -6,7 +6,6 @@ import { adminService } from "../services/api";
 interface AuthContextType {
   currentAdmin: Admin | null;
   login: (username: string, password: string) => Promise<boolean>;
-  logout: () => void;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -33,12 +32,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         }
     }
 
-  function logout() {
-    setCurrentAdmin(null)
-  };
 
   return (
-    <AuthContext.Provider value={{ currentAdmin, login, logout }}>
+    <AuthContext.Provider value={{ currentAdmin, login }}>
       {children}
     </AuthContext.Provider>
   );
