@@ -1,6 +1,6 @@
 import { gql } from "@apollo/client";
 import { client } from "./apollo-client";
-import {Admin, Candidate, Course} from "../types/types";
+import {Admin, Candidate, Course, User} from "../types/types";
 
 
 // // GraphQL Queries
@@ -120,6 +120,50 @@ const GET_COURSE = gql`
     }
   }
 `;
+
+const GET_USERS = gql`
+  query GetUsers {
+    users {
+      user_id
+      username
+      is_blocked
+    }
+  }
+`;
+
+const UPDATE_USER_BLOCK_STATUS = gql`
+  mutation UpdateUserBlockStatus(
+    $id: ID!
+    $is_blocked: Boolean
+  ) {
+    updateUserBlockStatus(
+      id: $id
+      is_blocked: $is_blocked
+    ) {
+      user_id
+      username
+      is_blocked
+    }
+  }
+`;
+
+export const userService = {
+    getAllUsers: async (): Promise<User[]> => {
+    const { data } = await client.query({ query: GET_USERS });
+    return data.users;
+  },
+
+  updateUserBlockStatus: async (
+    id: string,
+    is_blocked: boolean
+  ): Promise<User> => {
+    const { data } = await client.mutate({
+      mutation: UPDATE_USER_BLOCK_STATUS,
+      variables: { id, is_blocked },
+    });
+    return data.updateUserBlockStatus;
+  },
+}
 
 export const adminService = {
 //     getAdmin: async (id: string): Promise<Admin> => {

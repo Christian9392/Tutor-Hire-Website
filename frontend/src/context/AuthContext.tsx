@@ -7,7 +7,7 @@ interface AuthContextType {
   // user: number | null;
   currentUser: UserData | null;
   // users: User[];
-  login: (email: string, password: string) => Promise<boolean>;
+  login: (email: string, password: string) => Promise<{ success: boolean; message: string }>;
   logout: () => void;
 }
 
@@ -27,30 +27,37 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
 
-  const login = async (username: string, password: string): Promise<boolean> => {
+  const login = async (username: string, password: string): Promise<{ success: boolean; message: string }> => {
 
     try {
       
       // Find user ID from form email and password
       const response = await userService.getUserIdByUsernameAndPassword(username, password);
       if (!response || !response.userId) {
-        return false;
+        return { success: false, message: "Invalid username or password." };
       }
 
       // Get user Role and Info
       const userId = response.userId;
       const currentUser = await userService.getUser(userId.toString());
       
-      if(currentUser) {
+      if (currentUser) {
+
+        // If account is blocked
+        if (currentUser.is_blocked) {
+          return { success: false, message: "This account is blocked. Please contact an admin." };
+        }
+
+        // Else, set current user 
         setCurrentUser(currentUser);
         localStorage.setItem("currentUser", JSON.stringify(currentUser));
-        return true;
+        return { success: true, message: "" };
       }
-      return false;
 
+      return { success: false, message: "User not found." };
     } catch (error) {
         console.error("Error finding user:", error);
-      return false;
+      return { success: false, message: "An error occurred. Please try again later." };
     }
   }
 

@@ -8,8 +8,10 @@ export const typeDefs = gql `
         password_hashed: String
         email: String
         join_date: String
+        is_blocked: Boolean
         admin: Admin
         candidate: Candidate
+        lecturer: Lecturer
     }
 
     type Admin {
@@ -79,6 +81,11 @@ export const typeDefs = gql `
         name: String
         semester: Int
         ): Course!
+
+        updateUserBlockStatus(
+        id: ID!
+        is_blocked: Boolean
+        ): User!
     }
 
 

@@ -9,7 +9,7 @@ export default function Navigation() {
   return (
     <nav>
       <Link href="/dashboard">Dashboard</Link>
-      <Link href="/candidate-management">Candidate Management</Link>
+      <Link href="/access-control">Access Management</Link>
       <Link href="/course-management">Course Management</Link>
       <Link href="/lecturer-assignment">Lecturer Assignment</Link>
       <Link href="/reports">Reports</Link>

@@ -15,6 +15,7 @@ export interface User {
     username: string;
     email: string;
     join_date: string;
+    is_blocked: boolean;
 }
 
 // export interface Admin {

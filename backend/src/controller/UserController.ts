@@ -83,11 +83,11 @@ export class UserController {
         return res.json(users);
     }
 
-    // Get user role and id only (for authcontext)
+    // Get user role, id  and is_blocked only (for authcontext)
     async getOne(req: Request, res: Response) {
         try {
-            const { userRole, user_id} = await this.getUserRole(req);
-            res.json({userRole, user_id})
+            const { userRole, user_id, is_blocked} = await this.getUserRole(req);
+            res.json({userRole, user_id, is_blocked})
         } catch (error) {
             console.error("Error in getUserDTO:", error);
             return res.status(500).json({ message: "Error getting user role." });
@@ -142,7 +142,7 @@ export class UserController {
         } else if (user.candidate) {
             userRole = "Candidate";
         }
-        return { userRole, user_id: user.user_id };
+        return { userRole, user_id: user.user_id, is_blocked: user.is_blocked };
     }
 
     async createUser (req: Request, res: Response) {

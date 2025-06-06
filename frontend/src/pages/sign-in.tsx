@@ -67,25 +67,23 @@ export default function SignIn() {
         }
 
         // Check if user credentials exist and are correct
-        const success = await login(form.username, form.password);
+        const { success, message } = await login(form.username, form.password);
         if (!success) {
-            setErrors((prev) => ({...prev, message: "Invalid username or password. Please try again"}));
-
+            setErrors((prev) => ({ ...prev, message }));
             setIsLoggedIn(false);
-        }
-        else {
+        } else {
             setIsLoggedIn(true);
         }
     }
 
     // Re route user based on if they are tutor or lecturer
     useEffect(() => {
-        if(isLoggedIn && currentUser) {
+        if (isLoggedIn && currentUser) {
             setTimeout(() => {
-                router.push(`/profile/${currentUser.user_id}}`)
-            }, 2000)
+            router.push(`/profile/${currentUser.user_id}}`);
+            }, 2000);
         }
-    }, [isLoggedIn, currentUser])
+    }, [isLoggedIn, currentUser]);
 
     return (
         <div className="login">

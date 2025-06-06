@@ -98,5 +98,12 @@ export const resolvers = {
         where: { course_id: parseInt(id) },
       });
     },
+
+    updateUserBlockStatus: async ( _: any, { id, ...args }: { id: string } & Partial<User> ) => {
+      await userRepo.update(id, args);
+      return await userRepo.findOne({
+        where: { user_id: parseInt(id) },
+      });
+    },
   }
 };
