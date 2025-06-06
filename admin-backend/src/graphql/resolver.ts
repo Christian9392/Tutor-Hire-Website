@@ -4,11 +4,13 @@ import { Course } from "../entity/Course";
 import { Candidate } from "../entity/Candidate";
 import { AppDataSource } from "../data-source";
 import * as argon2 from "argon2";
+import { Lecturer } from "../entity/Lecturer";
 
 const userRepo = AppDataSource.getRepository(User)
 const adminRepo = AppDataSource.getRepository(Admin)
 const candidateRepo = AppDataSource.getRepository(Candidate)
 const courseRepo = AppDataSource.getRepository(Course)
+const lecturerRepo = AppDataSource.getRepository(Lecturer)
 
 
 export const resolvers = {
@@ -68,6 +70,10 @@ export const resolvers = {
     },
 
 
+    lecturers: async () => {
+      return await lecturerRepo.find({ relations: ["user", "courses"] }); 
+    },
+
     // Courses
     // ---------------------------------------------------------------------------------------------
 
@@ -75,8 +81,12 @@ export const resolvers = {
       return await courseRepo.findOne({ where: { course_id: parseInt(id)}});
     },
 
+    courses: async () => {
+      return await courseRepo.find();
+    },
+
     // Return courses given a semester
-     coursesBySem: async (_: any, { semester }: { semester: number }) => {
+    coursesBySem: async (_: any, { semester }: { semester: number }) => {
       return await courseRepo.find({ where: { semester }});
     },
   },
@@ -105,5 +115,46 @@ export const resolvers = {
         where: { user_id: parseInt(id) },
       });
     },
+
+    addLecturerToCourse: async (_: any, { courseId, lecturerId }: { courseId: string, lecturerId: string }) => {
+
+    const course = await courseRepo.findOne({
+      where: { course_id: parseInt(courseId) },
+      relations: ['lecturers'],  
+    });
+
+    const lecturer = await lecturerRepo.findOne({
+      where: { lecturer_id: parseInt(lecturerId) },
+    });
+
+
+    if (course && lecturer) {
+      course.lecturers.push(lecturer);  
+      await courseRepo.save(course);  
+      return course;
+    }
+
+    return null;
+    },
+
+    deleteLecturerFromCourse: async (_: any, { courseId, lecturerId }: { courseId: string, lecturerId: string }) => {
+      const course = await courseRepo.findOne({
+          where: { course_id: parseInt(courseId) },
+          relations: ['lecturers'],  
+      });
+
+      if (course) {
+          // Remove the lecturer from the course's lecturers array
+          course.lecturers = course.lecturers.filter(
+              (lecturer) => lecturer.lecturer_id !== parseInt(lecturerId)
+          );
+
+          // Save the course after removal
+          await courseRepo.save(course);
+          return course;
+      }
+
+      return null;
+    }
   }
 };

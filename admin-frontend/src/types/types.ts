@@ -47,6 +47,12 @@ export interface Candidate {
     user: User;
 }
 
+export interface Lecturer {
+    lecturer_id: string;
+    user: User;
+    courses: Course[]
+}
+
 export interface Course {
     course_id: string;
     course_code: string;

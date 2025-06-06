@@ -1,6 +1,6 @@
 import { gql } from "@apollo/client";
 import { client } from "./apollo-client";
-import {Admin, Candidate, Course, User} from "../types/types";
+import {Admin, Candidate, Course, Lecturer, User} from "../types/types";
 
 
 // // GraphQL Queries
@@ -147,8 +147,69 @@ const UPDATE_USER_BLOCK_STATUS = gql`
   }
 `;
 
+const GET_COURSES = gql`
+  query GetCourses {
+    courses {
+      course_id
+      name
+      semester
+    }
+  }
+`;
+
+const GET_LECTURERS = gql`
+  query GetLecturers {
+    lecturers {
+      lecturer_id
+      user {
+        username
+        password_hashed
+      }
+      courses {
+        course_id
+        course_code
+        name
+      }
+    }
+  }
+`;
+
+const ADD_LECTURER_TO_COURSE = gql`
+  mutation AddLecturerToCourse($courseId: ID!, $lecturerId: ID!) {
+    addLecturerToCourse(courseId: $courseId, lecturerId: $lecturerId) {
+      course_id
+      course_code
+      name
+      semester
+      lecturers {
+        lecturer_id
+        user {
+          username
+        }
+      }
+    }
+  }
+`;
+
+const DELETE_LECTURER_FROM_COURSE = gql`
+  mutation DeleteLecturerFromCourse($courseId: ID!, $lecturerId: ID!) {
+    deleteLecturerFromCourse(courseId: $courseId, lecturerId: $lecturerId) {
+      course_id
+      course_code
+      name
+      semester
+      lecturers {
+        lecturer_id
+        user {
+          username
+        }
+      }
+    }
+  }
+`;
+
 export const userService = {
-    getAllUsers: async (): Promise<User[]> => {
+  getAllUsers: async (): Promise<User[]> => {
     const { data } = await client.query({ query: GET_USERS });
     return data.users;
   },
@@ -190,14 +251,26 @@ export const candidateService = {
   },
 };
 
+export const lecturerService = {
+  getAllLecturers: async (): Promise<Lecturer[]> => {
+    const { data } = await client.query({ query: GET_LECTURERS });
+    return data.lecturers;
+  },
+}
+
 export const courseService = {
+
+  getAllCourses: async (): Promise<Course[]> => {
+    const { data } = await client.query({ query: GET_COURSES });
+    return data.courses;
+  },
+
   getCoursesBySem: async (semester: number): Promise<Course[]> => {
     const { data } = await client.query({query: GET_COURSES_BY_SEM, variables: {semester} })
     console.log(data)
     return data.coursesBySem
   },
 
-  
   createCourse: async (course: {
     course_code: string;
     name: string;
@@ -242,5 +315,20 @@ export const courseService = {
     return data.course;
   },
 
+  addLecturerToCourse: async (courseId: string, lecturerId: string): Promise<Course> => {
+    const { data } = await client.mutate({
+      mutation: ADD_LECTURER_TO_COURSE,
+      variables: { courseId, lecturerId },
+    });
+    return data.addLecturerToCourse;
+  },
+
+  deleteLecturerFromCourse: async (courseId: string, lecturerId: string): Promise<Course> => {
+    const { data } = await client.mutate({
+      mutation: DELETE_LECTURER_FROM_COURSE,
+      variables: { courseId, lecturerId },
+    });
+    return data.deleteLecturerFromCourse;
+  },
 
 };

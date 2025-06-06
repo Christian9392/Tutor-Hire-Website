@@ -62,7 +62,10 @@ export const typeDefs = gql `
         users: [User!]!
         candidates: [Candidate]
 
+        lecturers: [Lecturer]
+
         course(id: ID!): Course
+        courses: [Course!]!
         coursesBySem(semester: Int): [Course]
     }
 
@@ -86,6 +89,16 @@ export const typeDefs = gql `
         id: ID!
         is_blocked: Boolean
         ): User!
+
+        addLecturerToCourse(
+        courseId: ID!
+        lecturerId: ID!
+        ): Course!
+
+        deleteLecturerFromCourse(
+        courseId: ID!
+        lecturerId: ID!
+        ): Course!
     }
 
 
