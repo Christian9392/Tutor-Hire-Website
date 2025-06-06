@@ -63,5 +63,15 @@ export const typeDefs = gql `
         coursesBySem(semester: Int): [Course]
     }
 
+    type Mutation {
+        createCourse(
+        course_code: String!
+        name: String!
+        semester: Int!
+        ): Course!
+        
+        deleteCourse(id: ID!): Boolean!
+    }
+
 
 `;

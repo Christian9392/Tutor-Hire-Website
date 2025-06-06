@@ -66,6 +66,30 @@ const GET_COURSES_BY_SEM = gql`
   }
 `;
 
+const CREATE_COURSE = gql`
+  mutation CreateCourse(
+    $course_code: String!
+    $name: String!
+    $semester: Int!
+  ) {
+    createCourse(
+      course_code: $course_code
+      name: $name
+      semester: $semester
+    ) {
+      course_code
+      name
+      semester
+    }
+  }
+`;
+
+const DELETE_COURSE = gql`
+  mutation DeleteCourse($id: ID!) {
+    deleteCourse(id: $id)
+  }
+`;
+
 
 export const adminService = {
 //     getAdmin: async (id: string): Promise<Admin> => {
@@ -90,12 +114,36 @@ export const candidateService = {
     const { data } = await client.query({ query: GET_CANDIDATES });
     return data.candidates;
   },
-}
+};
 
 export const courseService = {
   getCoursesBySem: async (semester: number): Promise<Course[]> => {
     const { data } = await client.query({query: GET_COURSES_BY_SEM, variables: {semester} })
     console.log(data)
     return data.coursesBySem
-  }
-}
+  },
+
+  
+  createCourse: async (course: {
+    course_code: string;
+    name: string;
+    semester: number;
+
+  }): Promise<Course> => {
+    const { data } = await client.mutate({
+      mutation: CREATE_COURSE,
+      variables: course,
+    });
+    return data.createCourse;
+  },
+
+  deleteCourse: async (id: string): Promise<boolean> => {
+    const { data } = await client.mutate({
+      mutation: DELETE_COURSE,
+      variables: { id },
+    });
+    return data.deleteCourse;
+  },
+
+
+};

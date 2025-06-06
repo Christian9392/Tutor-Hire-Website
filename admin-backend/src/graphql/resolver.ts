@@ -75,4 +75,16 @@ export const resolvers = {
       return await courseRepo.find({ where: { semester }});
     },
   },
+
+  Mutation: {
+    createCourse: async (_: any, args: any) => {
+      const course = courseRepo.create(args);
+      return await courseRepo.save(course);
+    },
+
+    deleteCourse: async (_: any, { id }: { id: string }) => {
+      const result = await courseRepo.delete(id);
+      return result.affected !== 0;
+    },
+  }
 };
