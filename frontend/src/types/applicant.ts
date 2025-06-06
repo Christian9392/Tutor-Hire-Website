@@ -5,21 +5,20 @@ export interface Applicant {
     tutorID: string | undefined;
     tutorEmail: string | undefined;
     courseCode: string;
-    // courseName: string;
     roleType: "tutor" | "lab-assistant";
     previousRoles: string;
     availability: "full-time" | "part-time";
     skills: string;
     academicCredentials: string;
-    selected: { [lecturerId: string]: boolean }; 
-    timesChosen: number; 
-    ranking: { [lecturerId: string]: number | undefined }
-    comments: { [lecturerId: string]: string | undefined };
+    selected: Record<string, boolean>; 
+    timesChosen?: number; 
+    ranking: Record<string, number>;
+    comments: Record<string, string>
 }
 
 export const ApplicantList: Applicant[] = [
 
-    {applicantID: "1",
+    {   applicantID: "1",
         tutorName: "John Smith",
         tutorID: "4004505",
         tutorEmail: "johnsmith@teachteam.com",
@@ -35,7 +34,7 @@ export const ApplicantList: Applicant[] = [
         ranking: {},
         comments: {},
     },
-    {applicantID: "2",
+    {   applicantID: "2",
         tutorName: "Jane Gold",
         tutorID: "4004506",
         tutorEmail: "janegold@teachteam.com",
