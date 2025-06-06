@@ -70,6 +70,11 @@ export const resolvers = {
 
     // Courses
     // ---------------------------------------------------------------------------------------------
+
+    course: async (_: any, { id }: { id: string }) => {
+      return await courseRepo.findOne({ where: { course_id: parseInt(id)}});
+    },
+
     // Return courses given a semester
      coursesBySem: async (_: any, { semester }: { semester: number }) => {
       return await courseRepo.find({ where: { semester }});
@@ -85,6 +90,13 @@ export const resolvers = {
     deleteCourse: async (_: any, { id }: { id: string }) => {
       const result = await courseRepo.delete(id);
       return result.affected !== 0;
+    },
+
+    updateCourse: async ( _: any, { id, ...args }: { id: string } & Partial<Course> ) => {
+      await courseRepo.update(id, args);
+      return await courseRepo.findOne({
+        where: { course_id: parseInt(id) },
+      });
     },
   }
 };

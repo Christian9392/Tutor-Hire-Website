@@ -60,6 +60,7 @@ export const typeDefs = gql `
         users: [User!]!
         candidates: [Candidate]
 
+        course(id: ID!): Course
         coursesBySem(semester: Int): [Course]
     }
 
@@ -71,6 +72,13 @@ export const typeDefs = gql `
         ): Course!
         
         deleteCourse(id: ID!): Boolean!
+
+        updateCourse(
+        id: ID!
+        course_code: String
+        name: String
+        semester: Int
+        ): Course!
     }
 
 
