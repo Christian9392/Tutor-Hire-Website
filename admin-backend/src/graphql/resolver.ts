@@ -5,12 +5,16 @@ import { Candidate } from "../entity/Candidate";
 import { AppDataSource } from "../data-source";
 import * as argon2 from "argon2";
 import { Lecturer } from "../entity/Lecturer";
+import { Application } from "../entity/Application";
+import { ApplicationReview } from "../entity/ApplicationReview";
 
 const userRepo = AppDataSource.getRepository(User)
 const adminRepo = AppDataSource.getRepository(Admin)
 const candidateRepo = AppDataSource.getRepository(Candidate)
 const courseRepo = AppDataSource.getRepository(Course)
 const lecturerRepo = AppDataSource.getRepository(Lecturer)
+const applicationRepo = AppDataSource.getRepository(Application)
+const applicationReviewRepo = AppDataSource.getRepository(ApplicationReview)
 
 
 export const resolvers = {
@@ -89,6 +93,13 @@ export const resolvers = {
     coursesBySem: async (_: any, { semester }: { semester: number }) => {
       return await courseRepo.find({ where: { semester }});
     },
+
+    applications: async () => {
+      return await applicationRepo.find({
+        relations: ["applicationReviews", "candidate", "course", "candidate.user"],
+      });
+    },
+
   },
 
   Mutation: {

@@ -60,6 +60,17 @@ export interface Course {
     semester: number;
 }
 
+export interface ApplicationReview {
+    selected: boolean;
+}
+
+export interface Application {
+    application_id: string;
+    candidate: Candidate;
+    course: Course;
+    applicationReviews: ApplicationReview[];
+}
+
 // ----------------------------------------------------------
 
 // export interface Admin {

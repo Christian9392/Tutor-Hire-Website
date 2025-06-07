@@ -1,6 +1,6 @@
 import { gql } from "@apollo/client";
 import { client } from "./apollo-client";
-import {Admin, Candidate, Course, Lecturer, User} from "../types/types";
+import {Admin, Application, Candidate, Course, Lecturer, User} from "../types/types";
 
 
 // // GraphQL Queries
@@ -174,6 +174,25 @@ const GET_LECTURERS = gql`
   }
 `;
 
+const GET_APPLICATIONS = gql`
+  query GetApplications {
+    applications {
+      application_id
+      candidate {
+        user {
+          username
+        }
+      }
+      course {
+        course_id
+      }
+      applicationReviews {
+        selected
+      }
+    }
+  }
+`;
+
 const ADD_LECTURER_TO_COURSE = gql`
   mutation AddLecturerToCourse($courseId: ID!, $lecturerId: ID!) {
     addLecturerToCourse(courseId: $courseId, lecturerId: $lecturerId) {
@@ -258,6 +277,12 @@ export const lecturerService = {
   },
 }
 
+export const applicationService = {
+  getAllApplications: async (): Promise<Application[]> => {
+    const { data } = await client.query({ query: GET_APPLICATIONS });
+    return data.applications;
+  },
+}
 export const courseService = {
 
   getAllCourses: async (): Promise<Course[]> => {

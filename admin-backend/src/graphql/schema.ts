@@ -25,8 +25,25 @@ export const typeDefs = gql `
         applications: [Application]
     }
 
+    type ApplicationReview {
+        application_review_id: ID!
+        selected: Boolean
+        ranking: String
+        comment: String
+        lecturer: Lecturer
+        application: Application
+    }
+
     type Application {
         application_id: ID!
+        role_type: String
+        previous_roles: String
+        availability: String
+        skills: String
+        academic_credentials: String
+        candidate: Candidate
+        course: Course
+        applicationReviews: [ApplicationReview]
     }
     
     type Lecturer {
@@ -67,6 +84,9 @@ export const typeDefs = gql `
         course(id: ID!): Course
         courses: [Course!]!
         coursesBySem(semester: Int): [Course]
+
+        applications: [Application]
+        applicationReviews: [ApplicationReview]
     }
 
     type Mutation {
