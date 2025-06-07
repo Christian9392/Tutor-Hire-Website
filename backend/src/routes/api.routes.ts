@@ -18,11 +18,11 @@ const reviewController = new ReviewController();
 
 // Application routes
 router.post('/applications', applicationController.createApplication);
-router.get('/applications/candidate/:candidateId', applicationController.getApplicationsByCandidate);
-router.get('/applications/course/:courseId', applicationController.getApplicationsByCourse);
-router.put('/applications/:id', applicationController.updateApplications);
-router.delete('/applications/:id', applicationController.deleteApplication);
-router.get('/applications/:id/reviews', applicationController.getApplicationReviews);
+// router.get('/applications/candidate/:candidateId', applicationController.getApplicationsByCandidate);
+// router.get('/applications/course/:courseId', applicationController.getApplicationsByCourse);
+// router.put('/applications/:id', applicationController.updateApplications);
+// router.delete('/applications/:id', applicationController.deleteApplication);
+// router.get('/applications/:id/reviews', applicationController.getApplicationReviews);
 
 // Candidate routes
 // router.get('/candidates/:id', candidateController.getCandidateById);

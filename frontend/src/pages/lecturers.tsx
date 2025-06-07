@@ -1,17 +1,17 @@
 import React, { useState, useEffect } from "react";
 import { useAuth } from "../context/AuthContext";
 import { Course } from "../types/course";
-import { Applicant } from "@/types/applicant";
-import { ApplicationReview } from "../types/applicationReview";
-import lecturerService from "@/services/lecturerService";
+import { useData } from "../context/DataContext";
 import Section from "@/components/Section";
+import applicationService from "@/services/applicationService";
+import { Application } from "../types/application";
+import userService from "@/services/userService";
 
 
-const Lecturers: React.FC = () => {
+export default function Lecturers() {
 
     // State hooks
-    const [courses, setCourses] = useState<Course[]>([]);
-    const [applicants, setApplicants] = useState<Applicant[]>([]);
+    const [applications, setApplications] = useState<Application[]>([]);
     const [selectedCourse, setSelectedCourse] = useState<string>('');
     const [searchTerm, setSearchTerm] = useState<string>('');
     const [filterBy, setFilterBy] = useState<string>('name');
@@ -20,56 +20,36 @@ const Lecturers: React.FC = () => {
     const [applicantFilter, setApplicantFilter] = useState<string>('most-chosen');
     const [showAvailabilityFilter, setAvailabilityFilter] = useState<boolean>(false);
     const [sortByAvailabilities, setSortByAvailabilites] = useState<string>('');
-    const [reviews, setReviews] = useState<ApplicationReview[]>([]);
-
 
     // Context initializations
     const { currentUser } = useAuth();
+    // const { applicants: allApplicants, updateApplicant } = useData();
+
+
+    const fetchApplicants = async () => {
+        try {
+
+            // first fetch all applications
+            const allApplications =  await applicationService.getAllApplications()
+            setApplications(allApplications);
+        
+
+        } catch (error) {
+            console.log("error fetching applications", error)
+        }
+    }
 
     // Update course list on mount
+    const [courses, setCourses] = useState<Course[]>([]);
+    const coursesRaw = useData();
     useEffect(() => {
-        const loadCourses = async () => {
-            try {
-                if (currentUser?.user_id) {
-                    const assignedCourses = await lecturerService.getAssignedCourses(currentUser.user_id);
-                    setCourses(assignedCourses);
-                }
-            } catch (error) {
-                console.error('Error loading courses:', error);
-            }
-        };
-        loadCourses();
-    }, [currentUser]);
+        setCourses(coursesRaw.courses);
+    }, [coursesRaw])
     
     // Make sure allAplicants stay constant
     useEffect(() => {
-        const loadApplications = async () => {
-            if (!currentUser?.user_id || !selectedCourse) return;
-            try {
-                const applications = await lecturerService.getApplicationsForCourse(
-                    currentUser.user_id,
-                    selectedCourse
-                )
-            } catch (error) {
-                console.error('Error loading applications:', error)
-            } 
-        };
-    }, [selectedCourse, currentUser])
-
-    // Load applications when course is selected
-    useEffect(() => {
-        const loadApplications = async () => {
-            try {
-                if (currentUser?.user_id && selectedCourse) {
-                    const applications = await lecturerService.getApplicationsForCourse(currentUser.user_id, selectedCourse);
-                    setApplicants(applications);
-                }
-            } catch (error) {
-                console.error('Error loading applications:', error);
-            }
-        };
-        loadApplications();
-    }, [selectedCourse, currentUser]);
+        fetchApplicants();
+    }, [])
     
 
     // Validation functions for all user inputs
@@ -101,12 +81,12 @@ const Lecturers: React.FC = () => {
     }
 
     // Check that the rank can only be between 1 and total applicants for this course
-    const validateRanking = (rank: number) => {
-        if (rank >= 0 && rank <= applicants.length) {
-            return true;
-        }
-        return false;
-    }
+    // const validateRanking = (rank: number) => {
+    //     if (rank >= 0 && rank <= applicants.length) {
+    //         return true;
+    //     }
+    //     return false;
+    // }
 
     // Validate that the user input isnt too long or negative
     const validateComment = (comment: string) => {
@@ -151,66 +131,80 @@ const Lecturers: React.FC = () => {
         }
     }
 
-    // Get lecturer name based on given id
-    const getLecturerName = async (id: number) => {
-        const lecturer = await lecturerService.getLecturerById(id);
-        return lecturer?.user?.name || 'Unknown Lecturer';
-    }
+    // // Get lecturer name based on given id
+    // const getLecturerName = (id: string) => {
+    //     const currentLecturer = UserList.find(user => user.id === id);
+    //     return currentLecturer?.name;
+    // }
 
-    // Toggles when user selects an applicant to increase/decrease timesChosen
-    const toggleApplicantSelection = async (applicationId: string) => {
-        if (!currentUser?.user_id) return;
-
-            try {
-                const updatedReview = await lecturerService.updateApplicationReview(applicationId, {
-                    selected: true,
-                    lecturer_id: currentUser.user_id
-                });
-                setReviews(prevReviews => [
-                    ...prevReviews.filter(review => review.application_id !== applicationId),
-                    updatedReview
-                ]);
-            } catch (error) {
-                console.error('Error toggling selection:', error);
-
+    // // Toggles when user selects an applicant to increase/decrease timesChosen
+    // const toggleApplicantSelection = (id: string) => {
+    //     if (!currentUser?.user_id) {
+    //       return;
+    //     }
         
-    };
+    //     const currentApplicant = allApplicants.find(app => app.applicantID === id);
+    //     if (currentApplicant) {
+    //         const newSelected = !(currentApplicant.selected)[currentUser?.user_id];
+    //         const updatedSelected = { ...currentApplicant.selected, [currentUser?.user_id]: newSelected };
+            
+    //         // Add/Decrease timesChosen based on user input (newSelected)
+    //         let newTimesChosen = currentApplicant.timesChosen + (newSelected ? 1 : -1);
 
-      // Update ranking based on user input
-    const updateRanking = async (applicationId: string, ranking: number) => {
-        if (!currentUser?.user_id || !validateRanking(ranking)) return;
+    //         // ensure timesChosen stays above 0
+    //         if(newTimesChosen < 0) {
+    //             newTimesChosen = 0;
+    //         }
+            
+    //         updateApplicant(id, {
+    //             selected: updatedSelected,
+    //             timesChosen: newTimesChosen
+    //         });
+    //     }
+    // };
+
+    //   // Update ranking based on user input
+    // const updateRanking = (id: string, ranking: number) => {
+    //     if (!currentUser?.user_id) {
+    //       return;
+    //     }
         
-        try {
-            const updatedReview = await lecturerService.updateApplicationReview(applicationId, {
-                ranking: ranking
-            });
-            setReviews(reviews.map(review => 
-                review.application_id === applicationId ? updatedReview : review
-            ));
-        } catch (error) {
-            console.error('Error updating ranking:', error);
-        }
-    };
+    //     // Validate the input first
+    //     if (validateRanking(ranking)) {
+    //         setApplicants(applicants.map(applicant => 
+    //             applicant.applicantID === id ? {
+    //             ...applicant,
+    //             ranking: { ...applicant.ranking, [currentUser?.user_id]: ranking },
+    //         } : applicant));
+                
+    //         // Update applicants ranking
+    //         const currentApplicant = applicants.find(app => app.applicantID === id);
+    //         updateApplicant(id, { ranking: { ...currentApplicant?.ranking, [currentUser?.user_id]: ranking } });
+    //     }
+    // };
     
-    // Update comments
-    const updateComments = async (applicationId: string, comment: string) => {
-        if (!currentUser?.user_id || !validateComment(comment)) return;
+    // // Update comments
+    // const updateComments = (id: string, comment: string) => {
+    //     if (!currentUser?.user_id) {
+    //       return;
+    //     }
         
-        try {
-            const updatedReview = await lecturerService.updateApplicationReview(applicationId, {
-                comments: comment
-            });
-            setReviews(reviews.map(review => 
-                review.application_id === applicationId ? updatedReview : review
-            ));
-        } catch (error) {
-            console.error('Error updating comments:', error);
-        }
-    };
+    //     // Validate the input first
+    //     if (validateComment(comment)) {
+    //         setApplicants(applicants.map(applicant =>
+    //             applicant.applicantID === id ? {
+    //               ...applicant,
+    //               comments: { ...applicant.comments, [currentUser?.user_id]: comment },
+    //             } : applicant
+    //         ));
+    //         const currentApplicant = applicants.find(app => app.applicantID === id);
+    //         updateApplicant(id, { comments: { ...currentApplicant?.comments, [currentUser?.user_id]: comment } });
+    //     }
+    // };
 
     //get course object based on course code
     const getCurrentCourse = () => {
-        return courses.find(course => course.code === selectedCourse);
+        return courses.find(course => course.course_code === selectedCourse);
     };
 
     // show advanced filters
@@ -220,61 +214,124 @@ const Lecturers: React.FC = () => {
 
 
     // filter applicants based on selected course and search term
-    const [filteredApplicants, setFilteredApplicants] = useState<Applicant[]>([]);
-    
-    useEffect(() => {
-        const fetchFilteredApplicants = async () => {
-            if (!currentUser?.user_id || !selectedCourse) {
-                setFilteredApplicants([]);
-                return;
+    const getFilteredApplicants = () => {
+        if (selectedCourse === 'all') {
+            let allCourseApplicants = applications;
+
+            if (searchTerm) {
+                allCourseApplicants = allCourseApplicants.filter(applicant => {
+                    if (filterBy === 'name') {
+                        return applicant.candidate.user.username?.toLowerCase().includes(searchTerm.toLowerCase());
+                    }
+                    else if (filterBy === 'skills') {
+                        return applicant.skills.toLowerCase().includes(searchTerm.toLowerCase());
+                    }
+                    else if (filterBy === 'availability') {
+                        return applicant.availability.toLowerCase().includes(searchTerm.toLowerCase());
+                    }
+                    else if (filterBy === 'course') {
+                        const course = courses.find(c => c.course_code === applicant.course.course_code);
+                        return course?.name.toLowerCase().includes(searchTerm.toLowerCase());
+                    }
+                    return true;
+                });
             }
-            
-            try {
-                const filters = {
-                    availability: sortByAvailabilities || undefined,
-                    skills: filterBy === 'skills' ? searchTerm : undefined,
-                    roleType: filterBy === 'role' ? searchTerm : undefined,
-                };
 
-                const filtered = await lecturerService.filterApplications(
-                    currentUser.user_id,
-                    filters
-                )
-            } catch (error) {
-                console.error('Error fetching filtered applicants:', error);
-                setFilteredApplicants([]);
-            } 
-        };
+            // Sort by availability
+            if (sortByAvailabilities === 'part-time' || sortByAvailabilities === 'full-time') {
+                allCourseApplicants.sort((a, b) => {
+                    if (a.availability === sortByAvailabilities) {
+                        return -1
+                    }
+                    if (b.availability === sortByAvailabilities) {
+                        return 1;
+                    }
+                    return 0;
+                });
+            }
+            // Sort by course name
+            if (sortBy === 'course-name') { 
+                allCourseApplicants.sort((a, b) => {
+                    const courseA = courses.find(c => c.course_code === a.course.course_code)?.name || '';
+                    const courseB = courses.find(c => c.course_code === b.course.course_code)?.name || '';
+                return courseA.localeCompare(courseB);
+                });
+            }
+            return allCourseApplicants;
+        }
 
-        fetchFilteredApplicants();
-    }, [selectedCourse, currentUser?.user_id, filterBy, searchTerm, sortByAvailabilities]);
+        if (!selectedCourse) {
+            return [];
+        }
+
+        const currentCourse = getCurrentCourse();
+        if (!currentCourse) {
+            return [];
+        }
 
 
+        //get applicants for the selected course
+        let applicantTutors = applications.filter(applicant =>
+            applicant.course.course_code === getCurrentCourse()?.course_code
+        );
+
+        if (searchTerm) {
+            applicantTutors = applicantTutors.filter(applicant => {
+                if (filterBy === 'name') {
+                    return applicant.candidate.user.username?.toLowerCase().includes(searchTerm.toLowerCase());
+                } else if (filterBy === 'skills') {
+                    return applicant.skills.toLowerCase().includes(searchTerm.toLowerCase());
+                } else if (filterBy === 'availability') {
+                    return applicant.availability.toLowerCase().includes(searchTerm.toLowerCase());
+                } else if (filterBy === 'course' && selectedCourse) {
+                    const course = courses.find(c => c.course_code === selectedCourse);
+                    return course?.name.toLowerCase().includes(searchTerm.toLowerCase());
+                }
+                return true;
+            });
+        }
+
+        // Sort by availability
+        if (sortByAvailabilities === 'part-time' || sortByAvailabilities === 'full-time') {
+            applicantTutors.sort((a, b) => {
+                if (a.availability === sortByAvailabilities) {
+                    return -1;
+                } 
+                if (b.availability === sortByAvailabilities) {
+                    return 1;
+                }
+                return 0;
+            });
+        }
+
+        return applicantTutors;
+    };
+    const filteredApplicants = getFilteredApplicants();
 
     // DI part, applicants by most, least and none
-    const getMostChosenApplicants = () => {
-        const sortedApplicants = [...filteredApplicants];
-        sortedApplicants.sort((a, b) => (b.timesChosen ?? 0) - (a.timesChosen ?? 0)); 
-        return sortedApplicants;
-    };
+    // const getMostChosenApplicants = () => {
+    //     const sortedApplicants = [...applications];
+    //     sortedApplicants.sort((a, b) => b.timesChosen - a.timesChosen); 
+    //     return sortedApplicants;
+    // };
 
-    const getLeastChosenApplicants = () => {
-        const sortedApplicants = [...filteredApplicants]; 
-        sortedApplicants.sort((a, b) => (a.timesChosen ?? 0) - (b.timesChosen ?? 0)); 
-        return sortedApplicants;
-    };
+    // const getLeastChosenApplicants = () => {
+    //     const sortedApplicants = [...applications]; 
+    //     sortedApplicants.sort((a, b) => a.timesChosen - b.timesChosen); 
+    //     return sortedApplicants;
+    // };
 
-    const getNotSelectedApplicants = () => {
-        return filteredApplicants.filter(applicant => applicant.timesChosen === 0);
-    };
+    // const getNotSelectedApplicants = () => {
+    //     return applications.filter(applicant => applicant.timesChosen === 0);
+    // };
 
-    const mostChosenApplicants = getMostChosenApplicants();
-    const leastChosenApplicants = getLeastChosenApplicants();
-    const notSelectedApplicants = getNotSelectedApplicants();
+    // const mostChosenApplicants = getMostChosenApplicants();
+    // const leastChosenApplicants = getLeastChosenApplicants();
+    // const notSelectedApplicants = getNotSelectedApplicants();
 
     
     return (
-        currentUser?.userRole !== "lecturer" ? ( <div> Please sign in as a lecturer to view this page </div> ) :
+        currentUser?.userRole !== "Lecturer" ? ( <div> Please sign in as a lecturer to view this page </div> ) :
         (
         <div className="main">
             <div className="lecturers-grid">
@@ -287,8 +344,8 @@ const Lecturers: React.FC = () => {
                             <option value="">Select a Course</option>
                             <option value="all">All applicants</option>
                             {courses.map(course => (
-                                <option key={course.code} value={course.code}>
-                                    {course.code} - {course.name}
+                                <option key={course.course_code} value={course.course_code}>
+                                    {course.course_code} - {course.name}
                                 </option>
                             ))}
                         </select>
@@ -349,7 +406,9 @@ const Lecturers: React.FC = () => {
                 </Section>
             
                 {selectedCourse && (
-                    <Section title={`Applicants for ${selectedCourse}`}>
+                    <Section title={`Applicants for ${selectedCourse}`}> 
+
+
 
                         {filterBy && (<h3>Filtered by: {filterBy}</h3>)}
                         {sortBy && (<h3>Sorted by: {sortBy} </h3>)}
@@ -358,35 +417,35 @@ const Lecturers: React.FC = () => {
                             <div className="applicants-list">
                                 {filteredApplicants.map(applicant => (
                                     <div 
-                                        key={applicant.applicantID}
-                                        className={`section ${applicant.selected ? 'selected' : ''}`}
+                                        key={applicant.application_id}
+                                        className={`section ${applicant.applicationReviews.selected ? 'selected' : ''}`}
                                     >
                                     
-                                        <h3>{applicant.candidateName}</h3>
+                                        <h3>{applicant.candidate.user.username}</h3>
 
-                                        {selectedCourse === "all" && (<div><strong>Course Name: </strong>{courses.find(c => c.code === applicant.courseCode)?.name}</div>)}
+                                        {selectedCourse === "all" && (<div><strong>Course Name: </strong>{courses.find(c => c.course_code === applicant.course.course_code)?.name}</div>)}
 
-                                        <p><strong>Email:</strong> {applicant.candidateEmail}</p>
+                                        <p><strong>Email:</strong> {applicant.candidate.user.username}</p>
                                         <p><strong>Availability:</strong> {applicant.availability}</p>
-                                        <p><strong>Academic Credentials:</strong> {applicant.academicCredentials}</p>
+                                        <p><strong>Academic Credentials:</strong> {applicant.academic_credentials}</p>
 
                                         <div className="skills">
                                             <strong>Skills: </strong>
                                             {applicant.skills}
                                         </div>
 
-                                        <div className="selection-controls">
+                                        {/* <div className="selection-controls">
                                             <label>
                                                 <input 
                                                 type="checkbox"
                                                 checked={applicant.selected?.[currentUser?.user_id] || false}
-                                                onChange={() => toggleApplicantSelection(applicant.applicantID ?? '')}
+                                                onChange={() => toggleApplicantSelection(applicant.application_id.toString() ?? '')}
                                                 />
                                                 <strong> Select Candidate </strong>
                                             </label>
-                                        </div>
+                                        </div> */}
 
-                                        {applicant.selected?.[currentUser?.user_id] && (
+                                        {/* {applicant.selected?.[currentUser?.id] && (
                                             <>
                                                 <div className="form-text">
                                                     <h3 >Your Ranking:</h3>
@@ -408,7 +467,7 @@ const Lecturers: React.FC = () => {
                                                     />
                                                 </div>
                                             </>
-                                        )}
+                                        )} */}
                                     </div>
                                 ))}
                             </div>
@@ -420,7 +479,7 @@ const Lecturers: React.FC = () => {
                 </div>
 
             
-            <Section title="Visual Representation">
+            {/* <Section title="Visual Representation">
                 
                 <p className="main-p1">This section displays the popularity of all applicants</p>
                 <div className="form-dropdown">
@@ -438,15 +497,15 @@ const Lecturers: React.FC = () => {
                             {mostChosenApplicants.map(applicant => (
                                 <div className="section" key={applicant.applicantID}>
                                     <strong>#{applicant.timesChosen}</strong>
-                                    <p>{applicant.candidateName}</p>
+                                    <p>{applicant.tutorName}</p>
                                     <p>Availability: {applicant.availability}</p>
                                     <p>Academic Credentials: {applicant.academicCredentials}</p>
-                                    <p>Email: {applicant.candidateEmail}</p>
+                                    <p>Email: {applicant.tutorEmail}</p>
                                 
                                     {Object.entries(applicant.comments).map(([lecturerId, comment]) => (
                                         <div key={lecturerId}>
                                             <p>Comments from lecturers: </p>
-                                            <p>{getLecturerName(parseInt(lecturerId))}: {comment}</p>
+                                            <p>{getLecturerName(lecturerId)}: {comment}</p>
                                         </div>
                                     ))}
                                 </div>
@@ -460,13 +519,13 @@ const Lecturers: React.FC = () => {
                             {leastChosenApplicants.map(applicant => (
                                 <div className="section" key={applicant.applicantID}>
                                     <p>#{applicant.timesChosen}</p>
-                                    <p>{applicant.candidateName}</p>
-                                    <p>Email: {applicant.candidateEmail}</p>
+                                    <p>{applicant.tutorName}</p>
+                                    <p>Email: {applicant.tutorEmail}</p>
                                 
                                     {Object.entries(applicant.comments).map(([lecturerId, comment]) => (
                                         <div key={lecturerId}>
                                             <p>Comments from lecturers: </p>
-                                            <p>{getLecturerName(parseInt(lecturerId))}: {comment}</p>
+                                            <p>{getLecturerName(lecturerId)}: {comment}</p>
                                         </div>
                                     ))}
                                 </div>
@@ -481,13 +540,13 @@ const Lecturers: React.FC = () => {
                                 notSelectedApplicants.map(applicant => (
                                     <div className="section" key={applicant.applicantID}>
                                         <p>#{applicant.timesChosen}</p>
-                                        <p>{applicant.candidateName}</p>
-                                        <p>Email: {applicant.candidateEmail}</p>
+                                        <p>{applicant.tutorName}</p>
+                                        <p>Email: {applicant.tutorEmail}</p>
                                     
                                         {Object.entries(applicant.comments).map(([lecturerId, comment]) => (
                                             <div key={lecturerId}>
                                                 <p>Comments from lecturers: </p>
-                                                <p>{getLecturerName(parseInt(lecturerId))}: {comment}</p>
+                                                <p>{getLecturerName(lecturerId)}: {comment}</p>
                                             </div>
                                         ))}
                                     </div>
@@ -497,10 +556,9 @@ const Lecturers: React.FC = () => {
                             )}
                     </div>
                 )}
-            </Section>
+            </Section> */}
         </div>
         )
     );
 }
-}
-export default Lecturers;
+

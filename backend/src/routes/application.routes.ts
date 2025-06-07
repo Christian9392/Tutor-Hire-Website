@@ -5,6 +5,7 @@ const router = Router();
 const applicationController = new ApplicationController();
 
 // Course routes
+router.get("/", (req, res) => applicationController.getAll(req, res))
 router.post("/create", (req, res) => applicationController.createApplication(req, res));
 // router.get('/:id', courseController.getCourseById);
 // router.post('/', courseController.createCourse);

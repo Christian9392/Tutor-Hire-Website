@@ -22,13 +22,15 @@ export function DataProvider({children}: {children: React.ReactNode}) {
      useEffect(() => {
             
             fetchCourses();
-            const storedApplicants = localStorage.getItem('applicants');
         }, []);
 
 
         const fetchCourses = async () => {
             try {
                 const storedCourses = await courseService.getAllCourses();
+
+                // const allApplications =  await applicationService.getAllApplications()
+                // console.log(allApplications)
 
                 // set courses from database
                 if(storedCourses) {
@@ -50,6 +52,8 @@ export function DataProvider({children}: {children: React.ReactNode}) {
             return false
         }
     };
+
+    
 
 
     return (

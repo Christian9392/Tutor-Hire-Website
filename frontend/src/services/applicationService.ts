@@ -4,29 +4,22 @@ import { Application } from "../types/application"; // Assuming this type is cor
 const API_BASE_URL = "http://localhost:3001/api";
 
 const applicationService = {
-    createApplication: async (
-        user_id: string,
-        selectedCourse: string,
-        // CHANGE THESE PARAMETER NAMES TO MATCH BACKEND'S EXPECTATIONS (camelCase)
-        selectedRole: string, // Changed from role_type
-        previousRoles: string, // Changed from previous_roles
-        availability: string,
-        skills: string,
-        selectedAcademicCredentials: string // Changed from academic_credentials
-    ): Promise<Application> => {
+    createApplication: async ( user_id: string, selectedCourse: string, selectedRole: string, previousRoles: string, availability: string, skills: string, selectedAcademicCredentials: string): Promise<Application> => {
         const { data } = await axios.post(`${API_BASE_URL}/application/create`, {
-            user_id,
-            selectedCourse,
-            // SEND THESE PROPERTIES WITH THE CORRECT CAMELCASE NAMES
-            selectedRole, // Changed from role_type
-            previousRoles, // Changed from previous_roles
-            availability,
-            skills,
-            selectedAcademicCredentials // Changed from academic_credentials
+            user_id, selectedCourse, selectedRole, previousRoles, availability, skills, selectedAcademicCredentials 
         });
         return data;
     },
-    // ... rest of your service methods
+
+    getAllApplications: async (): Promise<Application[]> => {
+        const { data } = await axios.get(`${API_BASE_URL}/application`);
+        return data;
+    },
+
+
+
+
+    
 };
 
 export default applicationService;
