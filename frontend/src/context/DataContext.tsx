@@ -1,78 +1,59 @@
 import React, { createContext, useContext, useEffect, useState } from "react";
-import { Course, CourseList } from "../types/course";
-import { Applicant, ApplicantList } from "../types/applicant";
+import { Course } from "../types/course";
+
 import applicationService from "../services/applicationService";
+import courseService from "../services/courseService";
+import { Application } from "../types/application";
 
 export interface DataContextType {
     courses: Course[];
-    applicants: Applicant[];
-    addApplicant: (newApplicant: Applicant) => void
-    updateApplicant: (id: string, updatedApplicant: Partial<Applicant>) => void;
-    getTotalApplicants: () => number
+    applications: Application[];
+    addApplication: (user_id: string, selectedCourse: string, role_type: string, previous_roles: string, availability: string, skills: string, academic_credentials: string) => Promise<boolean>
 }
+
 
 const DataContext = createContext<DataContextType | undefined>(undefined);
 
 export function DataProvider({children}: {children: React.ReactNode}) {
 
     const[courses, setCourses] = useState<Course[]>([]);
-    const[applicants, setApplicants] = useState<Applicant[]>([]);
+    const[applications, setApplications] = useState<Application[]>([]);
 
      useEffect(() => {
-
-            // Initialize courses from localStorage or use defaults
-            const storedCourses = localStorage.getItem('courses');
-            if (storedCourses) {
-                setCourses(JSON.parse(storedCourses));
-            } 
-            // Initialise with sample courses
-            else {
-                localStorage.setItem('courses', JSON.stringify(CourseList));
-                setCourses(CourseList);
-            }
-
-
-            // Initialize courses from localStorage or use defaults
+            
+            fetchCourses();
             const storedApplicants = localStorage.getItem('applicants');
-            if (storedApplicants) {
-                setApplicants(JSON.parse(storedApplicants));
-            } 
-            // Initialise with sample courses
-            else {
-                localStorage.setItem('applicants', JSON.stringify(ApplicantList));
-                setApplicants(ApplicantList);
-            }
-
         }, []);
+
+
+        const fetchCourses = async () => {
+            try {
+                const storedCourses = await courseService.getAllCourses();
+
+                // set courses from database
+                if(storedCourses) {
+                    setCourses(storedCourses)
+                }
+            } catch (error) {
+                console.log("error getting courses", error)
+            }
+        } 
     
-     // add a new applicant
-     const addApplicant = async (newApplicant: Applicant) => {
+     // add a new application
+     const addApplication = async (user_id: string, selectedCourse: string, role_type: string, previous_roles: string, availability: string, skills: string, academic_credentials: string) => {
         try {
-            const savedApplication = await applicationService.createApplication(newApplicant);
-            setApplicants(prev => [...prev, savedApplication])
+            const savedApplication = await applicationService.createApplication(user_id, selectedCourse, role_type, previous_roles, availability, skills, academic_credentials);
+            setApplications(prev => [...prev, savedApplication])
+            return true
         } catch (error) {
             console.error("Error creating application:", error);
-        }
-    };
-
-    // find total applicants
-    const getTotalApplicants = () => {
-        return applicants.length;
-    }
-
-    // update an existing applicant
-    const updateApplicant = async (id: string, updatedApplicant: Partial<Applicant>) => {
-        try {
-            const updatedApplication = await applicationService.updateApplication(id, updatedApplicant);
-            setApplicants(prev => prev.map(app => app.applicantID === id ? updatedApplication : app));
-        } catch (error) {
-            console.error("Error updating application:", error);
+            return false
         }
     };
 
 
     return (
-        <DataContext.Provider value={{courses, applicants, addApplicant, getTotalApplicants, updateApplicant}}>
+        <DataContext.Provider value={{courses, addApplication, applications}}>
             {children}
         </DataContext.Provider>
     );

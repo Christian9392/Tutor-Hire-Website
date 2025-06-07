@@ -6,11 +6,17 @@ const app = express();
 const PORT = process.env.PORT || 3001;
 import userRoutes from "./routes/user.routes";
 import apiRoutes from "./routes/api.routes";
+import courseRoutes from "./routes/course.routes";
+import candidateRoutes from "./routes/candidate.routes";
+import applicationRoutes from "./routes/application.routes";
 
 app.use(cors());
 app.use(express.json());
 app.use("/api/user", userRoutes);
-app.use("/api", apiRoutes);
+app.use("/api/course", courseRoutes);
+app.use("/api/candidate", candidateRoutes)
+app.use("/api/application", applicationRoutes)
+// app.use("/api", apiRoutes);
 
 
 AppDataSource.initialize()

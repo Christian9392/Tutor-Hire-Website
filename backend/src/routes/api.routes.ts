@@ -25,17 +25,17 @@ router.delete('/applications/:id', applicationController.deleteApplication);
 router.get('/applications/:id/reviews', applicationController.getApplicationReviews);
 
 // Candidate routes
-router.get('/candidates/:id', candidateController.getCandidateById);
-router.get('/candidates/:id/applications', candidateController.getCandidateApplications);
-router.get('/candidates/:candidateId/applications/:applicationId/status', candidateController.getApplicationStatus);
+// router.get('/candidates/:id', candidateController.getCandidateById);
+// router.get('/candidates/:id/applications', candidateController.getCandidateApplications);
+// router.get('/candidates/:candidateId/applications/:applicationId/status', candidateController.getApplicationStatus);
 
 // Course routes
-router.get('/courses', courseController.getAllCourses);
-router.get('/courses/:id', courseController.getCourseById);
-router.post('/courses', courseController.createCourse);
-router.put('/courses/:id', courseController.updateCourse);
-router.delete('/courses/:id', courseController.deleteCourse);
-router.get('/courses/lecturer/:lecturerId', courseController.getCourseByLecturer);
+// router.get('/courses', courseController.getAllCourses);
+// router.get('/courses/:id', courseController.getCourseById);
+// router.post('/courses', courseController.createCourse);
+// router.put('/courses/:id', courseController.updateCourse);
+// router.delete('/courses/:id', courseController.deleteCourse);
+// router.get('/courses/lecturer/:lecturerId', courseController.getCourseByLecturer);
 
 // Lecturer routes
 router.get('/lecturers/:id', lecturerController.getLecturerById);

@@ -1,14 +1,13 @@
 import { useAuth } from "../context/AuthContext";
 import { useState, useEffect } from "react";
 import { useData } from "../context/DataContext";
-import { Course } from "../types/course";
-import { Applicant } from "../types/applicant";
+import { Course } from "../types/course";;
 
 export default function Tutor() {
 
     // Intialize contexts
     const {currentUser} = useAuth();
-    const {addApplicant, getTotalApplicants} = useData();
+    const {addApplication} = useData();
     
     // Form hooks
     const [selectedCourse, setSelectedCourse] = useState<string>('');
@@ -69,7 +68,7 @@ export default function Tutor() {
 
     // handle role change 
     const handleRoleChange = (event: React.ChangeEvent<HTMLSelectElement>) => {
-        setSelectedRole(event.target.value as "tutor" | "lab-assistant");
+        setSelectedRole(event.target.value as "Tutor" | "Lab Assistant");
     }
 
     // handle availability change 
@@ -98,9 +97,9 @@ export default function Tutor() {
         return code ? true : false
     };
 
-    // Validate role can only be "tutor" or "lab-assistant"
+    // Validate role can only be "tutor" or "Lab Assistant"
     const validateRoleType = (role: string) => {
-        return (role === "tutor" || role === "lab-assistant");
+        return (role === "Tutor" || role === "Lab Assistant");
     }
 
     // Validate previousRole is not null or empty, also check that length is between 0 and 1000
@@ -162,28 +161,36 @@ export default function Tutor() {
             setErrors((prev) => ({...prev, academicCredentials: "Please select your academic credentials"}))
             return;
         }
-        
-        // Create new applicant with all form details
-        const newApplicant: Applicant = {
-            applicantID: (getTotalApplicants() + 1).toString(),
-            tutorName: user?.name,
-            tutorID: user?.id,
-            tutorEmail: user?.email,
-            courseCode: selectedCourse,
-            roleType: selectedRole,  
-            previousRoles: previousRoles,
-            availability: selectedAvailability,  
-            skills: skills,
-            timesChosen: 0,
-            academicCredentials: selectedAcademicCredentials,
-            selected: {},
-            ranking: {},
-            comments: {}
+
+
+        if (currentUser) {
+            createApplication(currentUser.user_id.toString(), selectedCourse, selectedRole, previousRoles, selectedAvailability, skills, selectedAcademicCredentials)
+            
         }
+        
+        
+        // // Create new applicant with all form details
+        // const newApplicant: Applicant = {
+        //     applicantID: (getTotalApplicants() + 1).toString(),
+        //     tutorName: user?.name,
+        //     tutorID: user?.id,
+        //     tutorEmail: user?.email,
+        //     courseCode: selectedCourse,
+        //     roleType: selectedRole,  
+        //     previousRoles: previousRoles,
+        //     availability: selectedAvailability,  
+        //     skills: skills,
+        //     timesChosen: 0,
+        //     academicCredentials: selectedAcademicCredentials,
+        //     selected: {},
+        //     ranking: {},
+        //     comments: {}
+        // }
 
         // Add applicant to list and create success message
-        addApplicant(newApplicant);
+
         toggleSuccessMessage();
+        
 
         // Reset roles
         setSelectedCourse("");
@@ -192,6 +199,11 @@ export default function Tutor() {
         setSelectedAvailability("");
         setSkills("");
         setSelectedAcademicCredentials("");
+    }
+
+    const createApplication = async (user_id: string, selectedCourse: string, selectedRole: string, previousRoles: string, selectedAvailability: string, skills: string, selectedAcademicCredentials: string) => {
+        const success = await addApplication(user_id, selectedCourse, selectedRole, previousRoles, selectedAvailability, skills, selectedAcademicCredentials)
+        return success;
     }
 
     return (
@@ -216,8 +228,8 @@ export default function Tutor() {
                                 <select value={selectedCourse} onChange={handleCourseChange} className="form-select">
                                     <option value="">Select a Course</option>
                                     {courses.map(course => (
-                                    <option key={course.code} value={course.code}>
-                                        {course.code} - {course.name}
+                                    <option key={course.course_code} value={course.course_code}>
+                                        {course.course_code} - {course.name}
                                     </option>
                                     ))}
                                 </select>
@@ -228,8 +240,8 @@ export default function Tutor() {
                                 <h3>Select a role</h3>
                                 <select value={selectedRole} onChange={handleRoleChange} className="form-select">
                                     <option value="">Select a role</option>
-                                    <option value="tutor">Tutor</option>
-                                    <option value="lab-assistant">Lab Assistant</option>
+                                    <option value="Tutor">Tutor</option>
+                                    <option value="Lab Assistant">Lab Assistant</option>
                                 </select>
                                 {errors.roleType && <p className="error">{errors.roleType}</p>}
                             </div>

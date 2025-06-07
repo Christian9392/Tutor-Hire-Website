@@ -1,23 +1,32 @@
 import axios from "axios";
-import { Applicant } from "../types/applicant";
+import { Application } from "../types/application"; // Assuming this type is correct
 
-const API_BASE_URL = "http://localhost:3001/api"
+const API_BASE_URL = "http://localhost:3001/api";
 
 const applicationService = {
-    createApplication: async (applicant: Applicant): Promise<Applicant> => {
-        const { data } = await axios.post(`${API_BASE_URL}/applications`, applicant);
+    createApplication: async (
+        user_id: string,
+        selectedCourse: string,
+        // CHANGE THESE PARAMETER NAMES TO MATCH BACKEND'S EXPECTATIONS (camelCase)
+        selectedRole: string, // Changed from role_type
+        previousRoles: string, // Changed from previous_roles
+        availability: string,
+        skills: string,
+        selectedAcademicCredentials: string // Changed from academic_credentials
+    ): Promise<Application> => {
+        const { data } = await axios.post(`${API_BASE_URL}/application/create`, {
+            user_id,
+            selectedCourse,
+            // SEND THESE PROPERTIES WITH THE CORRECT CAMELCASE NAMES
+            selectedRole, // Changed from role_type
+            previousRoles, // Changed from previous_roles
+            availability,
+            skills,
+            selectedAcademicCredentials // Changed from academic_credentials
+        });
         return data;
     },
-
-    getApplicationsByCandidate: async (candidateId: string): Promise<any> => {
-        const { data } = await axios.get(`${API_BASE_URL}/applications/candidate/${candidateId}`);
-        return data;
-    },
-
-    updateApplication: async (id: string, updates: Partial<Applicant>) => {
-        const { data } = await axios.put(`${API_BASE_URL}/applications/${id}`, updates);
-        return data;
-    }
+    // ... rest of your service methods
 };
 
 export default applicationService;
