@@ -179,6 +179,7 @@ const GET_APPLICATIONS = gql`
     applications {
       application_id
       candidate {
+        candidate_id
         user {
           username
         }
