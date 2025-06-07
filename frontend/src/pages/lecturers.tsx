@@ -30,7 +30,7 @@ export default function Lecturers() {
         try {
 
             // first fetch all applications
-            const allApplications =  await applicationService.getAllApplications()
+            const allApplications: Application[] =  await applicationService.getAllApplications()
             setApplications(allApplications);
         
 
@@ -308,26 +308,50 @@ export default function Lecturers() {
     };
     const filteredApplicants = getFilteredApplicants();
 
-    // DI part, applicants by most, least and none
-    // const getMostChosenApplicants = () => {
-    //     const sortedApplicants = [...applications];
-    //     sortedApplicants.sort((a, b) => b.timesChosen - a.timesChosen); 
-    //     return sortedApplicants;
-    // };
+    // DI part, applicants by most, least and none selected
+    const getMostChosenApplicants = () => {
+        // Count the number of times each applicant has been selected
+        const applicantsWithSelectionCount = applications.map(applicant => {
+            const timesChosen = applicant.applicationReviews.filter(review => review.selected === true).length;
+            return {
+                ...applicant,
+                timesChosen
+            };
+        });
 
-    // const getLeastChosenApplicants = () => {
-    //     const sortedApplicants = [...applications]; 
-    //     sortedApplicants.sort((a, b) => a.timesChosen - b.timesChosen); 
-    //     return sortedApplicants;
-    // };
+        // Sort applicants by the number of times they were selected (descending)
+        const sortedApplicants = applicantsWithSelectionCount.sort((a, b) => b.timesChosen - a.timesChosen);
+        return sortedApplicants;
+    };
 
-    // const getNotSelectedApplicants = () => {
-    //     return applications.filter(applicant => applicant.timesChosen === 0);
-    // };
+    const getLeastChosenApplicants = () => {
+        // Count the number of times each applicant has been selected
+        const applicantsWithSelectionCount = applications.map(applicant => {
+            const timesChosen = applicant.applicationReviews.filter(review => review.selected === true).length;
+            return {
+                ...applicant,
+                timesChosen
+            };
+        });
 
-    // const mostChosenApplicants = getMostChosenApplicants();
-    // const leastChosenApplicants = getLeastChosenApplicants();
-    // const notSelectedApplicants = getNotSelectedApplicants();
+        // Sort applicants by the number of times they were selected (ascending)
+        const sortedApplicants = applicantsWithSelectionCount.sort((a, b) => a.timesChosen - b.timesChosen);
+        return sortedApplicants;
+    };
+
+    const getNotSelectedApplicants = () => {
+        // Filter applicants who were never selected (i.e., timesChosen === 0)
+        return applications.filter(applicant => {
+            const timesChosen = applicant.applicationReviews.filter(review => review.selected === true).length;
+            return timesChosen === 0;
+        });
+    };
+
+    // Example usage
+    const mostChosenApplicants = getMostChosenApplicants();
+    const leastChosenApplicants = getLeastChosenApplicants();
+    const notSelectedApplicants = getNotSelectedApplicants();
+
 
     
     return (
@@ -408,6 +432,8 @@ export default function Lecturers() {
                 {selectedCourse && (
                     <Section title={`Applicants for ${selectedCourse}`}> 
 
+                        <div></div>
+
 
 
                         {filterBy && (<h3>Filtered by: {filterBy}</h3>)}
@@ -479,7 +505,7 @@ export default function Lecturers() {
                 </div>
 
             
-            {/* <Section title="Visual Representation">
+            <Section title="Visual Representation">
                 
                 <p className="main-p1">This section displays the popularity of all applicants</p>
                 <div className="form-dropdown">
@@ -495,19 +521,19 @@ export default function Lecturers() {
                     <div>
                         <h3> Applicants Sorted by Most Chosen: </h3>
                             {mostChosenApplicants.map(applicant => (
-                                <div className="section" key={applicant.applicantID}>
+                                <div className="section" key={applicant.application_id}>
                                     <strong>#{applicant.timesChosen}</strong>
-                                    <p>{applicant.tutorName}</p>
+                                    <p>{applicant.candidate.user.username}</p>
                                     <p>Availability: {applicant.availability}</p>
-                                    <p>Academic Credentials: {applicant.academicCredentials}</p>
-                                    <p>Email: {applicant.tutorEmail}</p>
+                                    <p>Academic Credentials: {applicant.academic_credentials}</p>
+                                    <p>Email: {applicant.candidate.user.email}</p>
                                 
-                                    {Object.entries(applicant.comments).map(([lecturerId, comment]) => (
+                                    {/* {Object.entries(applicant.comments).map(([lecturerId, comment]) => (
                                         <div key={lecturerId}>
                                             <p>Comments from lecturers: </p>
                                             <p>{getLecturerName(lecturerId)}: {comment}</p>
                                         </div>
-                                    ))}
+                                    ))} */}
                                 </div>
                             ))}
                     </div>
@@ -517,17 +543,17 @@ export default function Lecturers() {
                     <div>
                         <h3> Applicants Sorted by Least Chosen: </h3>
                             {leastChosenApplicants.map(applicant => (
-                                <div className="section" key={applicant.applicantID}>
+                                <div className="section" key={applicant.application_id}>
                                     <p>#{applicant.timesChosen}</p>
-                                    <p>{applicant.tutorName}</p>
-                                    <p>Email: {applicant.tutorEmail}</p>
+                                    <p>{applicant.candidate.user.username}</p>
+                                    <p>Email: {applicant.candidate.user.email}</p>
                                 
-                                    {Object.entries(applicant.comments).map(([lecturerId, comment]) => (
+                                    {/* {Object.entries(applicant.comments).map(([lecturerId, comment]) => (
                                         <div key={lecturerId}>
                                             <p>Comments from lecturers: </p>
                                             <p>{getLecturerName(lecturerId)}: {comment}</p>
                                         </div>
-                                    ))}
+                                    ))} */}
                                 </div>
                             ))}
                     </div>
@@ -538,17 +564,17 @@ export default function Lecturers() {
                         <h3> Applicants Who Have Not Been Selected: </h3>
                             {notSelectedApplicants.length > 0 ? (
                                 notSelectedApplicants.map(applicant => (
-                                    <div className="section" key={applicant.applicantID}>
-                                        <p>#{applicant.timesChosen}</p>
-                                        <p>{applicant.tutorName}</p>
-                                        <p>Email: {applicant.tutorEmail}</p>
+                                    <div className="section" key={applicant.application_id}>
+                                        {/* <p>#{applicant.timesChosen}</p> */}
+                                        <p>{applicant.candidate.user.username}</p>
+                                        <p>Email: {applicant.candidate.user.email}</p>
                                     
-                                        {Object.entries(applicant.comments).map(([lecturerId, comment]) => (
+                                        {/* {Object.entries(applicant.comments).map(([lecturerId, comment]) => (
                                             <div key={lecturerId}>
                                                 <p>Comments from lecturers: </p>
                                                 <p>{getLecturerName(lecturerId)}: {comment}</p>
                                             </div>
-                                        ))}
+                                        ))} */}
                                     </div>
                                 ))
                             ) : (
@@ -556,7 +582,7 @@ export default function Lecturers() {
                             )}
                     </div>
                 )}
-            </Section> */}
+            </Section>
         </div>
         )
     );
