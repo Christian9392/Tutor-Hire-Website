@@ -208,15 +208,15 @@ export default function Candidate() {
 
     return (
 
-        currentUser?.userRole !== "Candidate" ? (<div> Please login as a tutor to use this webpage</div>
+        currentUser?.userRole !== "Candidate" ? (<div> Please login as a Candidate to use this webpage</div>
         ) : (
             <div className="main">  
-                <h1 className="main-h1">Tutor Dashboard</h1>
+                <h1 className="main-h1">Candidate Dashboard</h1>
                 {successMessage ? ( <div>{successMessage}</div>
                 ) : (
                     !formActive ? (
                         <div className="section">
-                            <p className="main-p1"> Welcome to the Tutor Dashboard. <br/> Here you can create create applications for tutor or lab-assistant based roles</p>
+                            <p className="main-p1"> Welcome to the Candidate Dashboard. <br/> Here you can create create applications for tutor or lab-assistant based roles</p>
                             <button onClick={() => toggleForm(true)} className="btn btn-primary">
                                 Create Application
                             </button>

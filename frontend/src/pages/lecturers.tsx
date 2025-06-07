@@ -425,7 +425,7 @@ export default function Lecturers() {
 
                                         {selectedCourse === "all" && (<div><strong>Course Name: </strong>{courses.find(c => c.course_code === applicant.course.course_code)?.name}</div>)}
 
-                                        <p><strong>Email:</strong> {applicant.candidate.user.username}</p>
+                                        <p><strong>Email:</strong> {applicant.candidate.user.email}</p>
                                         <p><strong>Availability:</strong> {applicant.availability}</p>
                                         <p><strong>Academic Credentials:</strong> {applicant.academic_credentials}</p>
 

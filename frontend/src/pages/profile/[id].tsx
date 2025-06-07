@@ -90,7 +90,7 @@ export default function Profile() {
 
                 <Section title={`${user?.userRole}'s Page`}>
                     <div>
-                        {user?.userRole === "Candidate" ? <a href="../tutors">Candidate's Page</a> : <a href="../lecturers">Lecturer's Page</a>}
+                        {user?.userRole === "Candidate" ? <a href="../candidates">Candidate's Page</a> : <a href="../lecturers">Lecturer's Page</a>}
                     </div>
                 </Section>
             </div>
