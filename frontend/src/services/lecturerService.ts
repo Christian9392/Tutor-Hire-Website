@@ -6,23 +6,23 @@ import { ApplicationReview } from "../types/applicationReview";
 const API_BASE_URL = 'http://localhost:3001/api';
 
 const lecturerService = {
-    getLecturerById: async (lecturerId: string): Promise<any> => {
+    getLecturerById: async (lecturerId: number): Promise<any> => {
         const { data } = await axios.get(`${API_BASE_URL}/lecturers/${lecturerId}`);
         return data;
     },
     
-    getAssignedCourses: async (lecturerId: string): Promise<Course[]> => {
+    getAssignedCourses: async (lecturerId: number): Promise<Course[]> => {
         const { data } = await axios.get(`${API_BASE_URL}/lecturers/${lecturerId}/courses`);
         return data;
     },
     
-    getApplicationsForCourse: async (lecturerId: string, courseId: string): Promise<Applicant[]> => {
+    getApplicationsForCourse: async (lecturerId: number, courseId: string): Promise<Applicant[]> => {
          const { data } = await axios.get(`${API_BASE_URL}/lecturers/${lecturerId}/courses/${courseId}/applications`);
         return data;
         
     },
 
-    filterApplications: async (lecturerId: string, filters: any) => {
+    filterApplications: async (lecturerId: number, filters: any) => {
         const { data } = await axios.get(`${API_BASE_URL}/lecturers/${lecturerId}/applications/filter`, {
             params: filters
         });

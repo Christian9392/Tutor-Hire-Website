@@ -1,14 +1,12 @@
 import { useAuth } from "../context/AuthContext";
 import { useState, useEffect } from "react";
-import { useData } from "../context/DataContext";
-import { Applicant } from "../types/applicant";
-import { useNavigate } from 'react-router-dom';
+import { Course } from "../types/course";
+import candidateService from '../services/candidateService';
 
-export default function Tutor() {
+export default function Candidates() {
 
     // Intialize contexts
-    const {user} = useAuth();
-    const {addApplicant, getTotalApplicants} = useData();
+    const {currentUser} = useAuth();
     
     // Form hooks
     const [selectedCourse, setSelectedCourse] = useState<string>('');
@@ -30,8 +28,7 @@ export default function Tutor() {
       });
 
     // Get list of courses and navigation
-    const { courses } = useData();
-    const navigate = useNavigate();
+    const [courses, setCourses] = useState<Course[]>([]);
     const [isSubmitting, setIsSubmitting] = useState(false);
 
     // Handle success message and redirection
@@ -43,7 +40,6 @@ export default function Tutor() {
         // Reset form and redirect after delay
         setTimeout(() => {
             setSuccessMessage("");
-            navigate('/');
         }, 3000);
     }
 
@@ -174,11 +170,11 @@ export default function Tutor() {
         try {
             setIsSubmitting(true);
             
-            // Create new applicant object with required fields
-            const newApplicant: Applicant = {
-                tutorID: user?.user_id || 'unknown',
-                tutorName: user?.name || 'Unknown',
-                tutorEmail: user?.email || 'no-email@example.com',
+            const applicationData = {
+                applicantId: '',
+                candidateID: currentUser?.user_id || 'unknown',
+                candidateName: currentUser?.name || 'Unknown',
+                candidateEmail: currentUser?.email || 'no-email@example.com',
                 courseCode: selectedCourse,
                 roleType: selectedRole as 'tutor' | 'lab-assistant',
                 previousRoles: previousRoles,
@@ -191,8 +187,8 @@ export default function Tutor() {
                 comments: {}
             };
 
-            // Add applicant via API
-            await addApplicant(newApplicant);
+            // Submit application through API service
+            await candidateService.submitApplication(applicationData);
             showSuccessMessage();
             
             // Reset form
@@ -203,22 +199,38 @@ export default function Tutor() {
             setSkills('');
             setSelectedAcademicCredentials('');
             
-        } catch (error) {
+        } catch (error: any) {
             console.error('Error submitting application:', error);
-            setErrors(prev => ({...prev, submit: "Failed to submit application. Please try again."}));
+            const errorMessage = error.response?.data?.message || 'Failed to submit application';
+            setErrors(prev => ({...prev, submit: errorMessage}));
         } finally {
             setIsSubmitting(false);
         }
     };
 
+    // Fetch courses on component mount
+    useEffect(() => {
+        const fetchCourses = async () => {
+            try {
+                const availableCourses = await candidateService.getAvailableCourses();
+                setCourses(availableCourses);
+            } catch (error) {
+                console.error('Error fetching courses:', error);
+                setErrors(prev => ({...prev, courseCode: "Failed to load courses"}));
+            }
+        };
+        
+        fetchCourses();
+    }, []);
+
     if (user?.roleInfo !== "Candidate") {
-        return <div>Please login as a tutor to use this webpage</div>;
+        return <div>Please login as a Candidate to use this webpage</div>;
     }
 
     if (successMessage) {
         return (
             <div className="main">
-                <h1 className="main-h1">Tutor Dashboard</h1>
+                <h1 className="main-h1">Candidate Dashboard</h1>
                 <div className="success-message">
                     {successMessage}
                 </div>
@@ -228,13 +240,13 @@ export default function Tutor() {
 
     return (
         <div className="main">  
-            <h1 className="main-h1">Tutor Dashboard</h1>
+            <h1 className="main-h1">Candidate Dashboard</h1>
             
             {!formActive ? (
                 // Show the apply button when form is not active
                 <div className="section">
                     <p className="main-p1">
-                        Welcome to the Tutor Dashboard. <br/> 
+                        Welcome to the Candidate Dashboard. <br/> 
                         Here you can create applications for tutor or lab-assistant based roles
                     </p>
                     <button 

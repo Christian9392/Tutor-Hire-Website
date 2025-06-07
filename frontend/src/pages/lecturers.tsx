@@ -1,13 +1,11 @@
 import React, { useState, useEffect } from "react";
 import { useAuth } from "../context/AuthContext";
 import { Course } from "../types/course";
-import { useData } from "../context/DataContext";
 import { Applicant } from "@/types/applicant";
 import { ApplicationReview } from "../types/applicationReview";
-import { User } from "../types/user";
 import lecturerService from "@/services/lecturerService";
 import Section from "@/components/Section";
-import { parse } from "path";
+
 
 const Lecturers: React.FC = () => {
 
@@ -24,16 +22,16 @@ const Lecturers: React.FC = () => {
     const [sortByAvailabilities, setSortByAvailabilites] = useState<string>('');
     const [reviews, setReviews] = useState<ApplicationReview[]>([]);
 
+
     // Context initializations
     const { currentUser } = useAuth();
-    const { applicants: allApplicants, updateApplicant } = useData();
 
     // Update course list on mount
     useEffect(() => {
         const loadCourses = async () => {
             try {
-                if (user?.user_id) {
-                    const assignedCourses = await lecturerService.getAssignedCourses(user.user_id);
+                if (currentUser?.user_id) {
+                    const assignedCourses = await lecturerService.getAssignedCourses(currentUser.user_id);
                     setCourses(assignedCourses);
                 }
             } catch (error) {
@@ -41,19 +39,29 @@ const Lecturers: React.FC = () => {
             }
         };
         loadCourses();
-    }, [user]);
+    }, [currentUser]);
     
     // Make sure allAplicants stay constant
     useEffect(() => {
-        setApplicants(allApplicants);
-    }, [allApplicants])
+        const loadApplications = async () => {
+            if (!currentUser?.user_id || !selectedCourse) return;
+            try {
+                const applications = await lecturerService.getApplicationsForCourse(
+                    currentUser.user_id,
+                    selectedCourse
+                )
+            } catch (error) {
+                console.error('Error loading applications:', error)
+            } 
+        };
+    }, [selectedCourse, currentUser])
 
     // Load applications when course is selected
     useEffect(() => {
         const loadApplications = async () => {
             try {
-                if (user?.user_id && selectedCourse) {
-                    const applications = await lecturerService.getApplicationsForCourse(user.user_id, selectedCourse);
+                if (currentUser?.user_id && selectedCourse) {
+                    const applications = await lecturerService.getApplicationsForCourse(currentUser.user_id, selectedCourse);
                     setApplicants(applications);
                 }
             } catch (error) {
@@ -61,7 +69,7 @@ const Lecturers: React.FC = () => {
             }
         };
         loadApplications();
-    }, [selectedCourse, user]);
+    }, [selectedCourse, currentUser]);
     
 
     // Validation functions for all user inputs
@@ -144,19 +152,19 @@ const Lecturers: React.FC = () => {
     }
 
     // Get lecturer name based on given id
-    const getLecturerName = async (id: string) => {
+    const getLecturerName = async (id: number) => {
         const lecturer = await lecturerService.getLecturerById(id);
         return lecturer?.user?.name || 'Unknown Lecturer';
     }
 
     // Toggles when user selects an applicant to increase/decrease timesChosen
     const toggleApplicantSelection = async (applicationId: string) => {
-        if (!user?.user_id) return;
+        if (!currentUser?.user_id) return;
 
             try {
                 const updatedReview = await lecturerService.updateApplicationReview(applicationId, {
                     selected: true,
-                    lecturer_id: parseInt(user.user_id),
+                    lecturer_id: currentUser.user_id
                 });
                 setReviews(prevReviews => [
                     ...prevReviews.filter(review => review.application_id !== applicationId),
@@ -170,7 +178,7 @@ const Lecturers: React.FC = () => {
 
       // Update ranking based on user input
     const updateRanking = async (applicationId: string, ranking: number) => {
-        if (!user?.user_id || !validateRanking(ranking)) return;
+        if (!currentUser?.user_id || !validateRanking(ranking)) return;
         
         try {
             const updatedReview = await lecturerService.updateApplicationReview(applicationId, {
@@ -186,7 +194,7 @@ const Lecturers: React.FC = () => {
     
     // Update comments
     const updateComments = async (applicationId: string, comment: string) => {
-        if (!user?.user_id || !validateComment(comment)) return;
+        if (!currentUser?.user_id || !validateComment(comment)) return;
         
         try {
             const updatedReview = await lecturerService.updateApplicationReview(applicationId, {
@@ -216,7 +224,7 @@ const Lecturers: React.FC = () => {
     
     useEffect(() => {
         const fetchFilteredApplicants = async () => {
-            if (!user?.user_id || !selectedCourse) {
+            if (!currentUser?.user_id || !selectedCourse) {
                 setFilteredApplicants([]);
                 return;
             }
@@ -225,34 +233,39 @@ const Lecturers: React.FC = () => {
                 const filters = {
                     availability: sortByAvailabilities || undefined,
                     skills: filterBy === 'skills' ? searchTerm : undefined,
-                    roleType: filterBy === 'availability' ? searchTerm : undefined,
-                }
+                    roleType: filterBy === 'role' ? searchTerm : undefined,
+                };
+
+                const filtered = await lecturerService.filterApplications(
+                    currentUser.user_id,
+                    filters
+                )
             } catch (error) {
                 console.error('Error fetching filtered applicants:', error);
                 setFilteredApplicants([]);
-            }
+            } 
         };
 
         fetchFilteredApplicants();
-    }, [selectedCourse, user?.user_id, filterBy, searchTerm, sortByAvailabilities]);
+    }, [selectedCourse, currentUser?.user_id, filterBy, searchTerm, sortByAvailabilities]);
 
 
 
     // DI part, applicants by most, least and none
     const getMostChosenApplicants = () => {
-        const sortedApplicants = [...allApplicants];
+        const sortedApplicants = [...filteredApplicants];
         sortedApplicants.sort((a, b) => (b.timesChosen ?? 0) - (a.timesChosen ?? 0)); 
         return sortedApplicants;
     };
 
     const getLeastChosenApplicants = () => {
-        const sortedApplicants = [...allApplicants]; 
+        const sortedApplicants = [...filteredApplicants]; 
         sortedApplicants.sort((a, b) => (a.timesChosen ?? 0) - (b.timesChosen ?? 0)); 
         return sortedApplicants;
     };
 
     const getNotSelectedApplicants = () => {
-        return allApplicants.filter(applicant => applicant.timesChosen === 0);
+        return filteredApplicants.filter(applicant => applicant.timesChosen === 0);
     };
 
     const mostChosenApplicants = getMostChosenApplicants();
@@ -349,11 +362,11 @@ const Lecturers: React.FC = () => {
                                         className={`section ${applicant.selected ? 'selected' : ''}`}
                                     >
                                     
-                                        <h3>{applicant.tutorName}</h3>
+                                        <h3>{applicant.candidateName}</h3>
 
                                         {selectedCourse === "all" && (<div><strong>Course Name: </strong>{courses.find(c => c.code === applicant.courseCode)?.name}</div>)}
 
-                                        <p><strong>Email:</strong> {applicant.tutorEmail}</p>
+                                        <p><strong>Email:</strong> {applicant.candidateEmail}</p>
                                         <p><strong>Availability:</strong> {applicant.availability}</p>
                                         <p><strong>Academic Credentials:</strong> {applicant.academicCredentials}</p>
 
@@ -366,21 +379,21 @@ const Lecturers: React.FC = () => {
                                             <label>
                                                 <input 
                                                 type="checkbox"
-                                                checked={applicant.selected?.[user?.user_id] || false}
+                                                checked={applicant.selected?.[currentUser?.user_id] || false}
                                                 onChange={() => toggleApplicantSelection(applicant.applicantID ?? '')}
                                                 />
                                                 <strong> Select Candidate </strong>
                                             </label>
                                         </div>
 
-                                        {applicant.selected?.[user?.user_id] && (
+                                        {applicant.selected?.[currentUser?.user_id] && (
                                             <>
                                                 <div className="form-text">
                                                     <h3 >Your Ranking:</h3>
                                                     <input
                                                         id={`ranking-${applicant.applicantID}`}
                                                         type="number"
-                                                        value={applicant.ranking?.[user?.user_id] || ''}
+                                                        value={applicant.ranking?.[currentUser?.user_id] || ''}
                                                         onChange={(e) => updateRanking(applicant.applicantID ?? '', parseInt(e.target.value) || 0)}
                                                     />
                                                     </div>
@@ -389,7 +402,7 @@ const Lecturers: React.FC = () => {
                                                     <h3>Your Comments:</h3>
                                                     <textarea
                                                         id={`comments-${applicant.applicantID}`}
-                                                        value={applicant.comments?.[user?.user_id] || ''}
+                                                        value={applicant.comments?.[currentUser?.user_id] || ''}
                                                         onChange={(e) => updateComments(applicant.applicantID ?? '', e.target.value)}
                                                         rows={3}
                                                     />
@@ -425,15 +438,15 @@ const Lecturers: React.FC = () => {
                             {mostChosenApplicants.map(applicant => (
                                 <div className="section" key={applicant.applicantID}>
                                     <strong>#{applicant.timesChosen}</strong>
-                                    <p>{applicant.tutorName}</p>
+                                    <p>{applicant.candidateName}</p>
                                     <p>Availability: {applicant.availability}</p>
                                     <p>Academic Credentials: {applicant.academicCredentials}</p>
-                                    <p>Email: {applicant.tutorEmail}</p>
+                                    <p>Email: {applicant.candidateEmail}</p>
                                 
                                     {Object.entries(applicant.comments).map(([lecturerId, comment]) => (
                                         <div key={lecturerId}>
                                             <p>Comments from lecturers: </p>
-                                            <p>{getLecturerName(lecturerId)}: {comment}</p>
+                                            <p>{getLecturerName(parseInt(lecturerId))}: {comment}</p>
                                         </div>
                                     ))}
                                 </div>
@@ -447,13 +460,13 @@ const Lecturers: React.FC = () => {
                             {leastChosenApplicants.map(applicant => (
                                 <div className="section" key={applicant.applicantID}>
                                     <p>#{applicant.timesChosen}</p>
-                                    <p>{applicant.tutorName}</p>
-                                    <p>Email: {applicant.tutorEmail}</p>
+                                    <p>{applicant.candidateName}</p>
+                                    <p>Email: {applicant.candidateEmail}</p>
                                 
                                     {Object.entries(applicant.comments).map(([lecturerId, comment]) => (
                                         <div key={lecturerId}>
                                             <p>Comments from lecturers: </p>
-                                            <p>{getLecturerName(lecturerId)}: {comment}</p>
+                                            <p>{getLecturerName(parseInt(lecturerId))}: {comment}</p>
                                         </div>
                                     ))}
                                 </div>
@@ -468,13 +481,13 @@ const Lecturers: React.FC = () => {
                                 notSelectedApplicants.map(applicant => (
                                     <div className="section" key={applicant.applicantID}>
                                         <p>#{applicant.timesChosen}</p>
-                                        <p>{applicant.tutorName}</p>
-                                        <p>Email: {applicant.tutorEmail}</p>
+                                        <p>{applicant.candidateName}</p>
+                                        <p>Email: {applicant.candidateEmail}</p>
                                     
                                         {Object.entries(applicant.comments).map(([lecturerId, comment]) => (
                                             <div key={lecturerId}>
                                                 <p>Comments from lecturers: </p>
-                                                <p>{getLecturerName(lecturerId)}: {comment}</p>
+                                                <p>{getLecturerName(parseInt(lecturerId))}: {comment}</p>
                                             </div>
                                         ))}
                                     </div>
