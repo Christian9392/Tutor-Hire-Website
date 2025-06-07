@@ -1,14 +1,11 @@
 import { useAuth } from "../context/AuthContext";
 import { useState, useEffect } from "react";
-import { useData } from "../context/DataContext";
 import { Course } from "../types/course";
-import { Applicant } from "../types/applicant";
+import candidateService from '../services/candidateService';
 
 export default function Tutor() {
-
-    // Intialize contexts
+    // Initialize contexts
     const {currentUser} = useAuth();
-    const {addApplicant, getTotalApplicants} = useData();
     
     // Form hooks
     const [selectedCourse, setSelectedCourse] = useState<string>('');
@@ -18,6 +15,7 @@ export default function Tutor() {
     const [skills, setSkills] = useState<string>("");
     const [previousRoles, setPreviousRoles] = useState<string>("");
     const [selectedAcademicCredentials, setSelectedAcademicCredentials] = useState<string>("");
+    const [isSubmitting, setIsSubmitting] = useState(false);
 
     // Errors
     const [errors, setErrors] = useState({
@@ -31,10 +29,19 @@ export default function Tutor() {
 
     // Get list of courses
     const [courses, setCourses] = useState<Course[]>([]);
-    const coursesRaw = useData();
+
     useEffect(() => {
-        setCourses(coursesRaw.courses);
-    }, [coursesRaw])
+        const fetchCourses = async () => {
+            try {
+                const availableCourses = await candidateService.getAvailableCourses();
+                setCourses(availableCourses);
+            } catch (error) {
+                console.error("Error fetching courses:", error);
+                setErrors((prev) => ({...prev, courseCode: "Failed to load courses"}));
+            }
+        }
+        fetchCourses();
+    }, [])
 
     // Create success message 
     const [successMessage, setSuccessMessage] = useState<string>("");
@@ -131,75 +138,91 @@ export default function Tutor() {
     }
 
     // Handle submitting the application
-    const handleSubmit = () => {
-
+    const handleSubmit = async (e: React.FormEvent) => {
+        e.preventDefault();
+        
         // Reset errors
-        setErrors({courseCode: "", roleType: "", previousRoles: "", availability: "", skills: "", academicCredentials: ""})
+        setErrors({
+            courseCode: "", 
+            roleType: "", 
+            previousRoles: "", 
+            availability: "", 
+            skills: "", 
+            academicCredentials: ""
+        });
 
         // Validate all user inputs
-        console.log(selectedCourse)
         if (!validateCourseCode(selectedCourse)) {
-            setErrors((prev) => ({...prev, courseCode: "Please select a course"}))
+            setErrors(prev => ({...prev, courseCode: "Please select a course"}));
             return;
         }
         if (!validateRoleType(selectedRole)) {
-            setErrors((prev) => ({...prev, roleType: "Please select a role"}))
+            setErrors(prev => ({...prev, roleType: "Please select a role"}));
             return;
         }
         if (!validatePreviousRole(previousRoles)) {
-            setErrors((prev) => ({...prev, previousRoles: "Please enter any previous roles"}))
+            setErrors(prev => ({...prev, previousRoles: "Please enter any previous roles"}));
             return;
         }
         if (!validateAvailability(selectedAvailability)) {
-            setErrors((prev) => ({...prev, availability: "Please select an availability"}))
+            setErrors(prev => ({...prev, availability: "Please select an availability"}));
             return;
         }
         if (!validateSkills(skills)) {
-            setErrors((prev) => ({...prev, skills: "Please provide any skills you have"}))
+            setErrors(prev => ({...prev, skills: "Please provide any skills you have"}));
             return;
         }
         if (!validateAcademicCredentials(selectedAcademicCredentials)) {
-            setErrors((prev) => ({...prev, academicCredentials: "Please select your academic credentials"}))
+            setErrors(prev => ({...prev, academicCredentials: "Please select your academic credentials"}));
             return;
         }
         
-        // Create new applicant with all form details
-        const newApplicant: Applicant = {
-            applicantID: (getTotalApplicants() + 1).toString(),
-            tutorName: user?.name,
-            tutorID: user?.id,
-            tutorEmail: user?.email,
-            courseCode: selectedCourse,
-            roleType: selectedRole,  
-            previousRoles: previousRoles,
-            availability: selectedAvailability,  
-            skills: skills,
-            timesChosen: 0,
-            academicCredentials: selectedAcademicCredentials,
-            selected: {},
-            ranking: {},
-            comments: {}
+        try {
+            setIsSubmitting(true);
+            
+            const applicationData = {
+                candidateID: currentUser?.user_id || 'unknown',
+                candidateName: currentUser?.name || 'Unknown',
+                candidateEmail: currentUser?.email || 'no-email@example.com',
+                courseCode: selectedCourse,
+                roleType: selectedRole as 'tutor' | 'lab-assistant',
+                previousRoles: previousRoles,
+                availability: selectedAvailability as 'full-time' | 'part-time',
+                skills: skills,
+                academicCredentials: selectedAcademicCredentials,
+                timesChosen: 0,
+                selected: {},
+                ranking: {},
+                comments: {}
+            };
+
+            // Submit application through API service
+            await candidateService.submitApplication(applicationData);
+            toggleSuccessMessage();
+            
+            // Reset form
+            setSelectedCourse('');
+            setSelectedRole('');
+            setPreviousRoles('');
+            setSelectedAvailability('');
+            setSkills('');
+            setSelectedAcademicCredentials('');
+            
+        } catch (error: any) {
+            console.error('Error submitting application:', error);
+            const errorMessage = error.response?.data?.message || 'Failed to submit application';
+            setErrors(prev => ({...prev, submit: errorMessage}));
+        } finally {
+            setIsSubmitting(false);
         }
-
-        // Add applicant to list and create success message
-        addApplicant(newApplicant);
-        toggleSuccessMessage();
-
-        // Reset roles
-        setSelectedCourse("");
-        setSelectedRole("");
-        setPreviousRoles("");
-        setSelectedAvailability("");
-        setSkills("");
-        setSelectedAcademicCredentials("");
-    }
+    };
 
     return (
 
         currentUser?.userRole !== "Candidate" ? (<div> Please login as a tutor to use this webpage</div>
         ) : (
             <div className="main">  
-                <h1 className="main-h1">Tutor Dashboard</h1>
+                <h1 className="main-h1">niggaballs Dashboard</h1>
                 {successMessage ? ( <div>{successMessage}</div>
                 ) : (
                     !formActive ? (
@@ -275,8 +298,8 @@ export default function Tutor() {
                                 {errors.academicCredentials && <p className="error">{errors.academicCredentials}</p>}
                             </div>
 
-                            <button onClick={handleSubmit} className="btn btn-primary">
-                                Submit Application
+                            <button onClick={handleSubmit} className="btn btn-primary" disabled={isSubmitting}>
+                                {isSubmitting ? 'Submitting...' : 'Submit Application'}
                             </button>
 
 

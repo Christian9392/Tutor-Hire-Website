@@ -1,9 +1,9 @@
 
 export interface Applicant {
     applicantID: string;
-    tutorName: string | undefined;
-    tutorID: string | undefined;
-    tutorEmail: string | undefined;
+    candidateName: string | undefined;
+    candidateID: string | undefined;
+    candidateEmail: string | undefined;
     courseCode: string;
     roleType: "tutor" | "lab-assistant";
     previousRoles: string;
@@ -19,9 +19,9 @@ export interface Applicant {
 export const ApplicantList: Applicant[] = [
 
     {   applicantID: "1",
-        tutorName: "John Smith",
-        tutorID: "4004505",
-        tutorEmail: "johnsmith@teachteam.com",
+        candidateName: "John Smith",
+        candidateID: "4004505",
+        candidateEmail: "johnsmith@teachteam.com",
         courseCode: "COSC2924",
         // courseName: "Full Stack Development",
         roleType: "tutor",
@@ -35,9 +35,9 @@ export const ApplicantList: Applicant[] = [
         comments: {},
     },
     {   applicantID: "2",
-        tutorName: "Jane Gold",
-        tutorID: "4004506",
-        tutorEmail: "janegold@teachteam.com",
+        candidateName: "Jane Gold",
+        candidateID: "4004506",
+        candidateEmail: "janegold@teachteam.com",
         courseCode: "COSC2925",
         // courseName: "Mobile Application Development",
         roleType: "lab-assistant",

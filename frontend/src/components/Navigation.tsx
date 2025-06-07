@@ -17,8 +17,8 @@ const Navigation = () => {
 
 				{currentUser?.userRole === "Candidate" ? (
 					<li className="nav-item">
-						<Link href="/tutors" className="nav-link">
-						<span className="nav-icon"><FaUserGraduate /></span> Tutors </Link>
+						<Link href="/candidates" className="nav-link">
+						<span className="nav-icon"><FaUserGraduate /></span> Candidates </Link>
 					</li>
 					) : (
 
