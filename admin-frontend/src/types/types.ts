@@ -1,9 +1,70 @@
 
+// export interface Admin {
+//     admin_id: string;
+//     user: {
+//         username: string;
+//         email: string;
+//         join_date: string;
+//     }
+// }
+
+// ----------------------------------------------------------
+
+export interface User {
+    user_id: string;
+    username: string;
+    email: string;
+    join_date: string;
+}
+
+// export interface Admin {
+//     admin_id: string;
+//     user: {
+//         username: string;
+//         email: string;
+//         join_date: string;
+//         password_hashed: string;
+//     };
+// }
 export interface Admin {
     admin_id: string;
-    user: {
-        email: string;
-        name: string;
-        join_date: string;
-    }
+    user: User;
 }
+
+// export interface Candidate {
+//     candidate_id: string;
+//     user: {
+//         username: string;
+//         email: string;
+//         join_date: string;
+//         password_hashed: string;
+//     };
+// }
+
+export interface Candidate {
+    candidate_id: string;
+    user: User;
+}
+
+// ----------------------------------------------------------
+
+// export interface Admin {
+//     user_id: string;
+//     username: string;
+//     email: string;
+//     join_date: string;
+//     admin: {
+//         admin_id: string;
+//     }
+// }
+
+// export interface Candidate {
+//     user_id: string;
+//     username: string;
+//     email: string;
+//     join_date: string;
+//     password_hashed: string;
+//     candidate: {
+//         candidate_id: string;
+//     }
+// }

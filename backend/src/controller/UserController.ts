@@ -192,7 +192,7 @@ export class UserController {
         // verify email exists
         const user = await this.userRepo.findOne({ where: { username } });
         if (!user) {
-            return res.json({ message: "Invalid email" });
+            return res.json({ message: "Invalid username" });
         }
 
         //trim password
