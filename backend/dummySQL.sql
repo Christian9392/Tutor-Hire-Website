@@ -28,8 +28,40 @@ VALUES
 INSERT INTO application (role_type, previous_roles, availability, skills, academic_credentials, candidate_id, course_id)
 VALUES 
     ('Tutor', '', 'part-time', 'C++, Python, Data Structures', 'bachelors-degree', 
-    (SELECT candidate_id FROM candidate WHERE user_id = (SELECT user_id FROM user WHERE email = 'johnsmith@teachteam.com')),
+    (SELECT candidate_id FROM candidate WHERE user_id = (SELECT user_id FROM user WHERE username = 'JohnSmith12')),
     (SELECT course_id FROM course WHERE course_code = 'COSC2924')),
+
     ('Lab Assistant', '', 'full-time', 'Java, Machine Learning, Algorithms', 'masters-degree', 
-    (SELECT candidate_id FROM candidate WHERE user_id = (SELECT user_id FROM user WHERE email = 'janegold@teachteam.com')),
-    (SELECT course_id FROM course WHERE course_code = 'COSC2925'));
+    (SELECT candidate_id FROM candidate WHERE user_id = (SELECT user_id FROM user WHERE username = 'JaneGold12')),
+    (SELECT course_id FROM course WHERE course_code = 'COSC2924')),
+    ('Tutor', '', 'full-time', 'Java, Machine Learning, Algorithms', 'masters-degree', 
+    (SELECT candidate_id FROM candidate WHERE user_id = (SELECT user_id FROM user WHERE username = 'JaneGold12')),
+    (SELECT course_id FROM course WHERE course_code = 'COSC2925')),
+    ('Lab Assistant', '', 'full-time', 'Java, Machine Learning, Algorithms', 'masters-degree', 
+    (SELECT candidate_id FROM candidate WHERE user_id = (SELECT user_id FROM user WHERE username = 'JaneGold12')),
+    (SELECT course_id FROM course WHERE course_code = 'COSC2926')),
+    ('Tutor', '', 'full-time', 'Java, Machine Learning, Algorithms', 'masters-degree', 
+    (SELECT candidate_id FROM candidate WHERE user_id = (SELECT user_id FROM user WHERE username = 'JaneGold12')),
+    (SELECT course_id FROM course WHERE course_code = 'COSC2927')),
+    
+
+    ('Tutor', '', 'part-time', 'C, Assembly, Neural Network', 'masters-degree', 
+    (SELECT candidate_id FROM candidate WHERE user_id = (SELECT user_id FROM user WHERE username = 'BobJohnson12')),
+    (SELECT course_id FROM course WHERE course_code = 'COSC2928'));
+
+
+-- Application Review
+INSERT INTO application_review (selected, ranking, comment, lecturer_id, application_id)
+VALUES
+    (TRUE, '1', 'Fantastic applicant for this course', 
+    (SELECT lecturer_id FROM lecturer WHERE user_id = (SELECT user_id FROM user WHERE username = 'MarkGrayson12')), 2),
+    (TRUE, '2', 'This applicant would do really well for this course', 
+    (SELECT lecturer_id FROM lecturer WHERE user_id = (SELECT user_id FROM user WHERE username = 'MarkGrayson12')), 1),
+    (TRUE, '1', 'Amazing applicant', 
+    (SELECT lecturer_id FROM lecturer WHERE user_id = (SELECT user_id FROM user WHERE username = 'RizzLer12')), 2),
+    (TRUE, '1', 'No issues here, great applicant for this course', 
+    (SELECT lecturer_id FROM lecturer WHERE user_id = (SELECT user_id FROM user WHERE username = 'MarkGrayson12')), 2),
+    (TRUE, '1', 'Funny person', 
+    (SELECT lecturer_id FROM lecturer WHERE user_id = (SELECT user_id FROM user WHERE username = 'RizzLer12')), 2);
+    
+    

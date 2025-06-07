@@ -14,16 +14,16 @@ export class ApplicationReview {
   @Column({ type: "varchar", length: 20 })
   ranking: string;
     
-  @Column({ type: "varchar", length: 20 })
+  @Column({ type: "varchar", length: 100 })
   comment: string;
 
 
   @ManyToOne(() => Lecturer, (lecturer: Lecturer) => lecturer.applicationReviews)
-  @JoinColumn()
+  @JoinColumn({name: "lecturer_id"})
   lecturer: Lecturer;
 
   @ManyToOne(() => Application, (application: Application) => application.applicationReviews)
-  @JoinColumn()
+  @JoinColumn({name: "application_id"})
   application: Application;
 
 }

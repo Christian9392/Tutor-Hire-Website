@@ -14,7 +14,7 @@ export class Application {
   @PrimaryGeneratedColumn({type: "int"})
   application_id: number;
 
-  @Column({type: "enum", enum: CandidateType, unique: true})
+  @Column({type: "enum", enum: CandidateType})
   role_type: CandidateType;
 
   @Column({ type: "varchar", length: 20 })

@@ -61,7 +61,8 @@ export class UserController {
         const dummyUsers = [
             { username: 'admin', password: 'admin', email: 'admin@admin.com', roleType: "Admin" },
             { username: 'JohnSmith12', password: 'JohnSmith12@', email: 'johnsmith@teachteam.com', roleType: "Candidate" },
-            { username: 'JaneGold12@', password: 'JaneGold12@', email: 'janegold@teachteam.com', roleType: "Candidate" },
+            { username: 'JaneGold12', password: 'JaneGold12@', email: 'janegold@teachteam.com', roleType: "Candidate" },
+            { username: 'BobJohnson12', password: 'BobJohnson12@', email: 'bobjohnson@teachteam.com', roleType: "Candidate" },
             { username: 'MarkGrayson12', password: 'MarkGrayson12@', email: 'markgrayson@teachteam.com', roleType: "Lecturer" },
             { username: 'RizzLer12', password: 'RizzLer12@', email: 'rizzler@teachteam.com', roleType: "Lecturer" }
         ];

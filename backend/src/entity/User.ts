@@ -20,7 +20,7 @@ export class User {
   @CreateDateColumn({ type: "datetime" })
   join_date: Date;
 
-  @Column({type: "boolean"})
+  @Column({type: "boolean", default: false})
   is_blocked: boolean;
 
   @OneToOne(() => Admin, (admin: Admin) => admin.user, {nullable: true})
