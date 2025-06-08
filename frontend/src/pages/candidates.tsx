@@ -1,14 +1,15 @@
 import { useAuth } from "../context/AuthContext";
 import { useState, useEffect } from "react";
 import { useData } from "../context/DataContext";
-import { Course } from "../types/course";;
+import { Course } from "../types/course";
+import applicationService from "@/services/applicationService";
 
 export default function Candidate() {
 
     // Intialize contexts
     const {currentUser} = useAuth();
     const {addApplication} = useData();
-    
+
     // Form hooks
     const [selectedCourse, setSelectedCourse] = useState<string>('');
     const [formActive, setFormActive] = useState<boolean>(false);
@@ -91,6 +92,16 @@ export default function Candidate() {
         setSelectedAcademicCredentials(event.target.value);
     }
 
+    const checkDuplicateApplication = async (candidateId: number, courseCode: string): Promise<boolean> => {
+        try {
+            const applications = await applicationService.getAllApplications();
+            return applications.some(application => application.course.course_code === courseCode && application.candidate.candidate_id === candidateId);
+        } catch (error) {
+            console.error("Error checking for duplicate applications:", error);
+            return false; 
+        }
+    }
+
 
     // Validate course code is not null or empty
     const validateCourseCode = (code: string) => {
@@ -130,7 +141,7 @@ export default function Candidate() {
     }
 
     // Handle submitting the application
-    const handleSubmit = () => {
+    const handleSubmit = async () => {
 
         // Reset errors
         setErrors({courseCode: "", roleType: "", previousRoles: "", availability: "", skills: "", academicCredentials: ""})
@@ -162,10 +173,20 @@ export default function Candidate() {
             return;
         }
 
+        if (currentUser) {
+            const hasDuplicate = await checkDuplicateApplication(currentUser.user_id, selectedCourse);
+            
+            if (hasDuplicate) {
+                setErrors(prev => ({
+                    ...prev, 
+                    courseCode: "You have already applied for this course"
+                }));
+                return;
+            }
+        }
 
         if (currentUser) {
             createApplication(currentUser.user_id.toString(), selectedCourse, selectedRole, previousRoles, selectedAvailability, skills, selectedAcademicCredentials)
-            
         }
         
         

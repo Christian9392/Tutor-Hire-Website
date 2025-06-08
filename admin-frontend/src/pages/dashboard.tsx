@@ -17,21 +17,15 @@ export default function Dashboard() {
 
     return (
         <div>
-            {currentAdmin && (
-                <div>
-                    <h2>Welcome {currentAdmin.user.username}</h2>
-                    <Link href="/" onClick={logout} className="nav-link">Logout</Link>
-                </div>
-            )}
 
-            <div>
-                <h2>Manage Candidates</h2>
-                <button
-                    onClick={() => router.push("/candidate-management")}
-                >
-                    Manage Candidates
-                </button>
+            {currentAdmin && <a href="/">logout</a>}
+
+            All candidates of the TeachTeam System
+            {allCandidates.map(candidate => (
+            <div key={candidate.candidate_id}> 
+                {candidate.user.username}
             </div>
+            ))}
         </div>
-    );
+    )
 }
