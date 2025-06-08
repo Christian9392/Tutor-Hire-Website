@@ -39,7 +39,19 @@ export default function Create() {
     }
 
     if (isLoading) {
-        return <div>Loading authentication status...</div>;
+        return (
+            <div style={{ 
+                minHeight: '100vh', 
+                display: 'flex', 
+                alignItems: 'center', 
+                justifyContent: 'center',
+                background: '#f5f5f5'
+            }}>
+                <div className="admin-card" style={{ padding: '40px', textAlign: 'center' }}>
+                    <h3>Loading authentication status...</h3>
+                </div>
+            </div>
+        );
     }
 
     if (!currentAdmin) {
@@ -47,41 +59,99 @@ export default function Create() {
     }
 
     return (
-        <div>
-            <div>
-                <Link href="/course-management">Back</Link>
+        <div style={{ minHeight: '100vh', background: '#f5f5f5' }}>
+            {/* Page Header */}
+            <div style={{ background: 'white', borderBottom: '1px solid #ddd', padding: '20px 30px' }}>
+                <div style={{ maxWidth: '1200px', margin: '0 auto' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '15px', marginBottom: '10px' }}>
+                        <Link href="/course-management" className="admin-btn admin-btn-ghost admin-btn-sm">
+                            ← Back
+                        </Link>
+                        <h1 style={{ fontSize: '1.5rem', fontWeight: '600', margin: '0' }}>Create New Course</h1>
+                    </div>
+                    <div style={{ color: '#666', fontSize: '0.9rem' }}>Add a new course to the system</div>
+                </div>
             </div>
-            <h3>Add New Course</h3>
-            <input
-                name="courseCode"
-                placeholder="Course Code"
-                maxLength={50}
-                value={courseCode}
-                onChange={(e) => setCourseCode(e.target.value)}
-                required 
-            />
-            <input
-                name="courseName"
-                placeholder="Course Name"
-                maxLength={50}
-                value={courseName}
-                onChange={(e) => setCourseName(e.target.value)}
-                required
-            />
-            <div>
-                <label>Select Semester:</label>
-                <select
-                    value={courseSemester || ''} 
-                    onChange={(e) => setCourseSemester(parseInt(e.target.value))}
-                    name="courseSemester"
-                    required 
-                >
-                    <option value="">Semester</option>
-                    <option value="1">1</option>
-                    <option value="2">2</option>
-                </select>
-            </div>
-            <button onClick={handleCourseFormSubmit}>Create Course</button>
+
+            {/* Main Content */}
+            <main style={{ padding: '30px' }}>
+                <div style={{ maxWidth: '600px', margin: '0 auto' }}>
+                    
+                    <div className="admin-card">
+                        <div className="admin-card-header">
+                            <h3 className="admin-card-title">Course Details</h3>
+                        </div>
+                        <div className="admin-card-body">
+                            
+                            <div className="admin-form-group">
+                                <label className="admin-form-label" htmlFor="courseCode">
+                                    Course Code
+                                </label>
+                                <input
+                                    id="courseCode"
+                                    className="admin-form-input"
+                                    name="courseCode"
+                                    placeholder="e.g., COSC2758"
+                                    maxLength={50}
+                                    value={courseCode}
+                                    onChange={(e) => setCourseCode(e.target.value)}
+                                    required 
+                                />
+                            </div>
+
+                            <div className="admin-form-group">
+                                <label className="admin-form-label" htmlFor="courseName">
+                                    Course Name
+                                </label>
+                                <input
+                                    id="courseName"
+                                    className="admin-form-input"
+                                    name="courseName"
+                                    placeholder="e.g., Full Stack Development"
+                                    maxLength={50}
+                                    value={courseName}
+                                    onChange={(e) => setCourseName(e.target.value)}
+                                    required
+                                />
+                            </div>
+
+                            <div className="admin-form-group">
+                                <label className="admin-form-label" htmlFor="courseSemester">
+                                    Semester
+                                </label>
+                                <select
+                                    id="courseSemester"
+                                    className="admin-form-select"
+                                    value={courseSemester || ''} 
+                                    onChange={(e) => setCourseSemester(parseInt(e.target.value))}
+                                    name="courseSemester"
+                                    required 
+                                >
+                                    <option value="">Select Semester</option>
+                                    <option value="1">Semester 1</option>
+                                    <option value="2">Semester 2</option>
+                                </select>
+                            </div>
+
+                            <div style={{ display: 'flex', gap: '10px', marginTop: '30px' }}>
+                                <button 
+                                    onClick={handleCourseFormSubmit}
+                                    className="admin-btn admin-btn-primary"
+                                >
+                                    Create Course
+                                </button>
+                                <Link 
+                                    href="/course-management"
+                                    className="admin-btn admin-btn-outline"
+                                >
+                                    Cancel
+                                </Link>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </main>
         </div>
     );
 }
