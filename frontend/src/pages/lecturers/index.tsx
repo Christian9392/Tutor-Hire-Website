@@ -363,9 +363,6 @@ const fetchApplicants = useCallback(async () => { // <--- ENSURE THIS LINE IS PR
                 {selectedCourse && (
                     <Section title={`Applicants for ${selectedCourse}`}> 
 
-                        <div></div>
-
-
 
                         {filterBy && (<h3>Filtered by: {filterBy}</h3>)}
                         {sortBy && (<h3>Sorted by: {sortBy} </h3>)}
@@ -373,7 +370,6 @@ const fetchApplicants = useCallback(async () => { // <--- ENSURE THIS LINE IS PR
                         {filteredApplicants.length > 0 ? (
                         <div className="applicants-list">
                             {filteredApplicants.map(applicant => {
-                            // Find the current user's review for *this specific applicant*
                             const lecturerReview = applicant.applicationReviews.find(
                                 (review) => review.lecturer.user.username === currentUser?.username
                             );

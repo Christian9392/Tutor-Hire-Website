@@ -1,36 +1,22 @@
-import {
-  IsEnum,
-  IsNotEmpty,
-  IsString,
-} from "class-validator";
-import { CandidateType } from "../enums/CandidateType";
+import { IsBoolean, IsNotEmpty, IsString } from "class-validator";
 
 export class CreateApplicationReviewDTO {
   @IsString()
   @IsNotEmpty()
-  user_id: string;
+  comment: string;
 
   @IsString()
   @IsNotEmpty()
-  selectedCourse: string;
+  ranking: string;
 
-  @IsEnum(CandidateType)
-  @IsNotEmpty()
-  selectedRole: CandidateType;
-
-  @IsString()
-  @IsNotEmpty()
-  previousRoles: string;
+  @IsBoolean()
+  selected: boolean;
 
   @IsString()
   @IsNotEmpty()
-  availability: string;
+  lecturer_id: string;
 
   @IsString()
   @IsNotEmpty()
-  skills: string;
-
-  @IsString()
-  @IsNotEmpty()
-  selectedAcademicCredentials: string;
+  application_id: string;
 }

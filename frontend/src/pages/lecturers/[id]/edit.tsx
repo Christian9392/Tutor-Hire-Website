@@ -7,8 +7,6 @@ export default function Edit() {
   const router = useRouter();
   const { id } = router.query;
 
-  console.log(id)
-
   const [applicationReview, setApplicationReview] = useState<ApplicationReview | null>(null);
   const [comment, setComment] = useState("");
   const [ranking, setRanking] = useState<string>("0");
