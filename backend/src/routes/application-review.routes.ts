@@ -7,9 +7,8 @@ const applicationReviewController = new ApplicationReviewController();
 // Course routes
 router.get("/:id", (req, res) => applicationReviewController.getOne(req, res));
 router.delete("/:id", (req, res) => applicationReviewController.delete(req, res));
-router.put("/:id", (req, res) =>
-  applicationReviewController.update(req, res)
-);
+router.put("/:id", (req, res) => applicationReviewController.update(req, res));
+router.post("/", (req, res) => applicationReviewController.create(req, res));
 // router.get("/", (req, res) => applicationController.getAll(req, res))
 // router.post("/create", (req, res) => applicationController.createApplication(req, res));
 // router.get("/:id", (req, res) => applicationController.getOne(req, res));

@@ -417,14 +417,14 @@ export default function Lecturers() {
                                             <br/><h3>Your Review</h3>
                                             <p><strong>Comment:</strong> {applicant.applicationReviews[reviewUserIdIndex].comment}</p>
                                             <p><strong>Ranking:</strong> {applicant.applicationReviews[reviewUserIdIndex].ranking}</p>
-                                            <a href={`/lecturers/${applicant.application_id}`}>Edit review</a>
+                                            <a href={`/lecturers/${applicant.application_id}/edit`}>Edit review</a>
                                         </div>
 
 
                                          : (<div>
                                             <br/><h4>You have not selected this candidate</h4>
                                             <h4>Create a review to select this candidate</h4>
-                                            <a href="/create">Create review</a>
+                                            <a href={`/lecturers/${applicant.application_id}/create`}>Create review</a>
 
                                             </div>)}
 

@@ -55,9 +55,35 @@ export class ApplicationReviewController {
       return res.status(500).json({ message: "Error saving applicationReview", error });
     }
 
-    /** Return the updated pet */
+
     res.json(applicationReview);
   }
+
+async create(req: Request, res: Response) {
+  try {
+    const {
+      comment,
+      ranking,
+      selected,
+      lecturer_id,
+      application_id,
+    } = req.body;
+
+    const review = this.applicationReviewRepo.create({
+      comment,
+      ranking,
+      selected,
+      lecturer: { lecturer_id: parseInt(lecturer_id) },
+      application: { application_id: parseInt(application_id) },
+    });
+
+    const savedReview = await this.applicationReviewRepo.save(review);
+    res.status(201).json(savedReview);
+  } catch (error) {
+    console.error("Error saving applicationReview:", error);
+    res.status(500).json({ message: "Error saving applicationReview", error });
+  }
+}
 
 
 }

@@ -25,6 +25,17 @@ const applicationReviewService = {
         return data;
     },
 
+    createApplicationReview: async (
+            applicationReview: {comment: string,
+        ranking: string,
+        selected: boolean,
+        lecturer_id: string | undefined,
+        application_id: string | string[] | undefined
+        }
+    ): Promise<void> => {
+        await axios.post(`${API_BASE_URL}/application-review`, applicationReview);
+    },
+
 
 
 
