@@ -92,10 +92,14 @@ export default function Candidate() {
         setSelectedAcademicCredentials(event.target.value);
     }
 
-    const checkDuplicateApplication = async (candidateId: number, courseCode: string): Promise<boolean> => {
+    const checkDuplicateApplication = async (candidateId: number, courseCode: string, roleType: string): Promise<boolean> => {
         try {
             const applications = await applicationService.getAllApplications();
-            return applications.some(application => application.course.course_code === courseCode && application.candidate.candidate_id === candidateId);
+            return applications.some(application => 
+                application.course.course_code === courseCode && 
+                application.candidate.candidate_id === candidateId &&
+                application.role_type === roleType // Add this condition to check for role type
+            );
         } catch (error) {
             console.error("Error checking for duplicate applications:", error);
             return false; 
@@ -174,12 +178,12 @@ export default function Candidate() {
         }
 
         if (currentUser) {
-            const hasDuplicate = await checkDuplicateApplication(currentUser.user_id, selectedCourse);
+            const hasDuplicate = await checkDuplicateApplication(currentUser.user_id, selectedCourse, selectedRole); // Pass selectedRole here
             
             if (hasDuplicate) {
                 setErrors(prev => ({
                     ...prev, 
-                    courseCode: "You have already applied for this course"
+                    courseCode: `You have already applied for this course as a ${selectedRole}` // Update error message for clarity
                 }));
                 return;
             }
