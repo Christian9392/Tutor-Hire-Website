@@ -40,8 +40,6 @@ async createApplication(req: Request, res: Response) {
             selectedAcademicCredentials = 'No credentials'
         } = req.body;
 
-
-
         try {
             // Find candidate from user_id
             const candidate = await this.getCandidateFromUser(user_id);
