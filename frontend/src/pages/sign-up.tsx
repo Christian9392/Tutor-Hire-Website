@@ -1,4 +1,4 @@
-import { FormEvent, useState, ChangeEvent, useEffect } from "react";
+import { FormEvent, useState, ChangeEvent } from "react";
 import { useRouter } from "next/router";
 import userService from "@/services/userService";
 

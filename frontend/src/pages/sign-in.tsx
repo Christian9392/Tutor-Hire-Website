@@ -83,7 +83,7 @@ export default function SignIn() {
             router.push(`/profile/${currentUser.user_id}}`);
             }, 2000);
         }
-    }, [isLoggedIn, currentUser]);
+    }, [isLoggedIn, currentUser, router]);
 
     return (
         <div className="login">

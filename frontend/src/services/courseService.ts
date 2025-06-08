@@ -15,7 +15,6 @@ const courseService = {
         const { data } = await axios.get(`${API_BASE_URL}/course`);
         return data;
     },
-
 };
 
 export default courseService;
