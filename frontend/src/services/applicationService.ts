@@ -1,5 +1,5 @@
 import axios from "axios";
-import { Application } from "../types/application"; // Assuming this type is correct
+import { Application } from "../types/application"; 
 
 const API_BASE_URL = "http://localhost:3001/api";
 
@@ -16,6 +16,10 @@ const applicationService = {
         return data;
     },
 
+    getApplication: async (id: string): Promise<Application> => {
+        const { data } = await axios.get(`${API_BASE_URL}/application/${id}`);
+        return data;
+    },
 
 
 

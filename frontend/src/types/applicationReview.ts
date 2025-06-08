@@ -9,10 +9,14 @@
 
 export interface ApplicationReview {
     application_review_id: number;
-    selected: boolean;
-    ranking: string;
-    comment: string;
-    lecturer: {
-        lecturer_id: number;
-    };
+        selected: boolean;
+        ranking: string;
+        comment: string;
+        lecturer: {
+            lecturer_id: number;
+            user: {
+                user_id: number;
+                username: string;
+            }
+        };
 }

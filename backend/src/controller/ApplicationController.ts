@@ -84,7 +84,8 @@ async createApplication(req: Request, res: Response) {
                     "candidate.user",   // Join User through Candidate
                     "course",           // Join Course
                     "applicationReviews",  // Join ApplicationReviews
-                    "applicationReviews.lecturer" // Optionally include Lecturer for ApplicationReviews
+                    "applicationReviews.lecturer",
+                    "applicationReviews.lecturer.user"
                 ]
             });
 
