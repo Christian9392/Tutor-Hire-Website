@@ -8,7 +8,6 @@ import { Application } from "../../types/application";
 import userService from "@/services/userService";
 import { Link } from "react-router-dom";
 
-
 export default function Lecturers() {
 
     // State hooks
@@ -25,16 +24,12 @@ export default function Lecturers() {
 
     // Context initializations
     const { currentUser } = useAuth();
-    // const { applicants: allApplicants, updateApplicant } = useData();
-
 
     const fetchApplicants = async () => {
         try {
-
             // first fetch all applications
             const allApplications: Application[] =  await applicationService.getAllApplications()
             setApplications(allApplications);
-        
         } catch (error) {
             console.log("error fetching applications", error)
         }
@@ -52,12 +47,7 @@ export default function Lecturers() {
         fetchApplicants();
     }, [])
     
-
     // Validation functions for all user inputs
-    // NOTE: Some user inputs cant be validation tested since the JSX code requires the conditional operator.
-    // - For example if x ? a : b, we cannot validate a to be true or false otherwise it will mess with rendering b
-
-    // Check that what the user inputs is between 0 and 50
     const validateSearch = (input: string) => {
         if (input.length >= 0 && input.length <= 50) {
             return true;
@@ -65,7 +55,6 @@ export default function Lecturers() {
         return false;
     }
 
-    // Check that filter is not null or empty
     const validateApplicantFilter = (filter: string) => {
         if (filter) {
             return true;
@@ -73,7 +62,6 @@ export default function Lecturers() {
         return false;
     }
 
-    // Check that sort change is of type availability
     const validateSortChange = (sortName: string) => {
         if (sortName === "availability") {
             return true;
@@ -81,7 +69,6 @@ export default function Lecturers() {
         return false;
     }
 
-    // Check that the rank can only be between 1 and total applicants for this course
     const validateRanking = (rank: number) => {
         if (rank >= 0 && rank <= applications.length) {
             return true;
@@ -89,7 +76,6 @@ export default function Lecturers() {
         return false;
     }
 
-    // Validate that the user input isnt too long or negative
     const validateComment = (comment: string) => {
         if (comment.length >= 0 && comment.length <= 1000) {
             return true
@@ -116,7 +102,6 @@ export default function Lecturers() {
 
     // handle sort changes
     const handleSortChange = (event: React.ChangeEvent<HTMLSelectElement>) => {
-
         // Show availability form if user chooses to sort by availability
         setAvailabilityFilter(validateSortChange("availability"))
         setSortBy(event.target.value);
@@ -136,7 +121,6 @@ export default function Lecturers() {
         setSortByRoleType(event.target.value);
     }
 
-
     //get course object based on course code
     const getCurrentCourse = () => {
         return courses.find(course => course.course_code === selectedCourse);
@@ -146,7 +130,6 @@ export default function Lecturers() {
     const handleShowFilters = (value: boolean) => {
         setShowFilters(value);
     }
-
 
     // filter applicants based on selected course and search term
     const getFilteredApplicants = () => {
@@ -215,7 +198,6 @@ export default function Lecturers() {
         if (!currentCourse) {
             return [];
         }
-
 
         //get applicants for the selected course
         let applicantTutors = applications.filter(applicant =>
@@ -299,7 +281,6 @@ export default function Lecturers() {
     const leastChosenApplicants = getLeastChosenApplicants();
     const notSelectedApplicants = getNotSelectedApplicants();
 
-    
     const [reviewUserIdIndex, setReviewuserIdIndex] = useState<number>(0);
      const findReviewUserId = () => {
         filteredApplicants.forEach(applicant => {
@@ -309,7 +290,6 @@ export default function Lecturers() {
                 if (review.lecturer.user.username === currentUser?.username) {
                     setReviewuserIdIndex(idx)
                 }
-                
             });
         });
     }
@@ -318,223 +298,461 @@ export default function Lecturers() {
         findReviewUserId()
     }, [])
   
-
-    
     return (
-        currentUser?.userRole !== "Lecturer" ? ( <div> Please sign in as a lecturer to view this page </div> ) :
+        currentUser?.userRole !== "Lecturer" ? ( 
+            <div className="main">
+                <div className="section" style={{textAlign: 'center', padding: '3rem'}}>
+                    <h2 style={{color: 'var(--danger-color)', marginBottom: '1rem'}}>Access Denied</h2>
+                    <p>Please sign in as a lecturer to view this page</p>
+                </div>
+            </div> 
+        ) :
         (
         <div className="main">
-            <div className="lecturers-grid">
-                <Section title="Lecturer Dashboard">
-                    <p className="main-p1"> Welcome to the Lecturer Dashboard. <br/> Here you can view and manage applicants.
-                    <br/>Search for applicants by selecting a course</p>
-                    <div className="form-dropdown">
-                        <h3>Select a Course</h3>
-                        <select value={selectedCourse} onChange={handleCourseChange} className="form-select">
-                            <option value="">Select a Course</option>
-                            <option value="all">All applicants</option>
-                            {courses.map(course => (
-                                <option key={course.course_code} value={course.course_code}>
-                                    {course.course_code} - {course.name}
-                                </option>
-                            ))}
-                        </select>
+            {/* Header Section */}
+            <div className="hero-section" style={{marginBottom: '2rem'}}>
+                <h1 className="hero-subtitle">Lecturer Dashboard</h1>
+                <p className="hero-description">
+                    Manage and review tutor applications for your courses. Search, filter, and select the best candidates.
+                </p>
+            </div>
+
+            {/* Dashboard Controls */}
+            <div className="lecturers-grid" style={{gridTemplateColumns: '1fr', gap: '1.5rem', marginBottom: '2rem'}}>
+                <Section title="Course Selection & Filters">
+                    <div style={{display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '1.5rem', marginBottom: '1.5rem'}}>
+                        <div className="form-dropdown">
+                            <h3>Select a Course</h3>
+                            <select value={selectedCourse} onChange={handleCourseChange} className="form-select">
+                                <option value="">Select a Course</option>
+                                <option value="all">All applicants</option>
+                                {courses.map(course => (
+                                    <option key={course.course_code} value={course.course_code}>
+                                        {course.course_code} - {course.name}
+                                    </option>
+                                ))}
+                            </select>
+                        </div>
+                        
+                        <div style={{display: 'flex', alignItems: 'flex-end'}}>
+                            <button 
+                                onClick={() => handleShowFilters(!showFilters)} 
+                                className={`btn ${showFilters ? 'btn-secondary' : 'btn-primary'}`}
+                                style={{width: '100%', height: '48px'}}
+                            >
+                                {showFilters ? 'Hide Advanced Filters' : 'Show Advanced Filters'}
+                            </button>
+                        </div>
                     </div>
-                    
-                    <p>Sort applicants by filters</p>
-                    <button onClick={() => handleShowFilters(!showFilters)} className="btn">
-                        {showFilters ? 'Hide Filters' : 'Show Filters'}
-                    </button>
 
                     {showFilters && (
-
-                        <div className="filters">
-                            <div className="section">
+                        <div className="filters" style={{
+                            background: 'var(--light-bg)', 
+                            padding: '1.5rem', 
+                            borderRadius: 'var(--border-radius)', 
+                            border: '1px solid var(--border-color)',
+                            marginTop: '1rem'
+                        }}>
+                            <div style={{display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '1.5rem'}}>
                                 <div className="form-dropdown">
-                                    <h3>Search an applicant by Course, Name, Availability or Skills</h3>
+                                    <h3>Search Criteria</h3>
                                     <select value={filterBy} onChange={handleFilterChange} className="form-select">
                                         <option value="">Select a Filter</option>
                                         <option value="name">Search by Name</option>
                                         <option value="skills">Search by Skills</option>
                                         <option value="availability">Search by Availability</option>
                                         <option value="course">Search by Course Name</option>
-                                        <option value="tutor">Tutor</option>
-                                        <option value="lab-assistant">Lab Assistant</option>
                                     </select>
 
-                                    <div className="form-text">
-                                        {filterBy && (<input type="text" placeholder="Filter results by keywords..." value={searchTerm}onChange={handleSearchChange}/>)}
-                                    </div>
+                                    {filterBy && (
+                                        <div className="form-text" style={{marginTop: '0.5rem'}}>
+                                            <input 
+                                                type="text" 
+                                                placeholder={`Enter ${filterBy} keywords...`}
+                                                value={searchTerm}
+                                                onChange={handleSearchChange}
+                                                style={{borderRadius: 'var(--border-radius)'}}
+                                            />
+                                        </div>
+                                    )}
                                 </div>
-                            </div>
 
-                            <div className="section">
                                 <div className="form-dropdown">
-                                    <h3>Sort an applicant by course name or availability</h3>
+                                    <h3>Sort Options</h3>
                                     <select value={sortBy} onChange={handleSortChange} className="form-select">
                                         <option value="">No Sorting</option>
                                         <option value="course-name">Sort by Course Name</option>
                                         <option value="availability">Sort by Availability</option>
                                     </select>
 
-                                    {selectedCourse !== "all" && (<p className="error">Note: Sorting by course name only works when you select &quot;applicants&quot; under &quot;Select a Course&quot;</p>)}
-                                </div>
-                            
-                                {showAvailabilityFilter && (
-                                    <div>
-                                        <div className="form-dropdown">
-                                            <h3>Sort by availabilities: </h3>
-                                            <select value={sortByAvailabilities} onChange={handleSortByAvailabilities} className="form-select">
-                                                <option value="">No Sorting</option>
-                                                <option value="part-time">Part Time</option>
-                                                <option value="full-time">Full Time</option>
-                                            </select>
+                                    {selectedCourse !== "all" && selectedCourse && sortBy === "course-name" && (
+                                        <p className="error" style={{marginTop: '0.5rem', fontSize: '0.9rem'}}>
+                                            Note: Course sorting works best with "All applicants" selected
+                                        </p>
+                                    )}
+
+                                    {showAvailabilityFilter && (
+                                        <div style={{marginTop: '1rem'}}>
+                                            <div className="form-dropdown">
+                                                <h3>Availability Filter</h3>
+                                                <select value={sortByAvailabilities} onChange={handleSortByAvailabilities} className="form-select">
+                                                    <option value="">All Availabilities</option>
+                                                    <option value="part-time">Part Time</option>
+                                                    <option value="full-time">Full Time</option>
+                                                </select>
+                                            </div>
                                         </div>
-                                    </div>
-                                )}
+                                    )}
+                                </div>
                             </div>
                         </div>
                     )}
                 </Section>
+            </div>
             
-                {selectedCourse && (
-                    <Section title={`Applicants for ${selectedCourse}`}> 
+            {/* Applicants Results */}
+            {selectedCourse && (
+                <Section title={`Applicants for ${selectedCourse === 'all' ? 'All Courses' : selectedCourse}`}> 
+                    <div style={{marginBottom: '1rem'}}>
+                        {filterBy && (
+                            <div style={{
+                                display: 'inline-block', 
+                                background: 'var(--info-color)', 
+                                color: 'white', 
+                                padding: '0.25rem 0.75rem', 
+                                borderRadius: '15px', 
+                                fontSize: '0.9rem',
+                                marginRight: '0.5rem'
+                            }}>
+                                Filtered by: {filterBy}
+                            </div>
+                        )}
+                        {sortBy && (
+                            <div style={{
+                                display: 'inline-block', 
+                                background: 'var(--secondary-color)', 
+                                color: 'white', 
+                                padding: '0.25rem 0.75rem', 
+                                borderRadius: '15px', 
+                                fontSize: '0.9rem'
+                            }}>
+                                Sorted by: {sortBy}
+                            </div>
+                        )}
+                    </div>
 
-                        <div></div>
-
-
-
-                        {filterBy && (<h3>Filtered by: {filterBy}</h3>)}
-                        {sortBy && (<h3>Sorted by: {sortBy} </h3>)}
-
-                        {filteredApplicants.length > 0 ? (
-                            <div className="applicants-list">
-                                {filteredApplicants.map(applicant => (
+                    {filteredApplicants.length > 0 ? (
+                        <div className="applicants-list" style={{display: 'grid', gap: '1rem'}}>
+                            {filteredApplicants.map(applicant => {
+                                const hasReview = applicant.applicationReviews?.[reviewUserIdIndex]?.selected ?? false;
+                                return (
                                     <div 
                                         key={applicant.application_id}
-                                        className={`section`}
+                                        className="section"
+                                        style={{
+                                            border: hasReview ? '2px solid var(--success-color)' : '1px solid var(--border-color)',
+                                            position: 'relative',
+                                            transition: 'var(--transition)'
+                                        }}
                                     >
-                                    
-                                        <h3>{applicant.candidate.user.username}</h3>
-
-                                        {selectedCourse === "all" && (<div><strong>Course Name: </strong>{courses.find(c => c.course_code === applicant.course.course_code)?.name}</div>)}
-
-                                        <p><strong>Email:</strong> {applicant.candidate.user.email}</p>
-                                        <p><strong>Availability:</strong> {applicant.availability}</p>
-                                        <p><strong>Academic Credentials:</strong> {applicant.academic_credentials}</p>
-                                        <p><strong>Role Type:</strong> {applicant.role_type}</p>
-
-                                        <div className="skills">
-                                            <strong>Skills: </strong>
-                                            {applicant.skills}
+                                        {/* Status Badge */}
+                                        <div style={{
+                                            position: 'absolute',
+                                            top: '1rem',
+                                            right: '1rem',
+                                            background: hasReview ? 'var(--success-color)' : 'var(--text-light)',
+                                            color: 'white',
+                                            padding: '0.25rem 0.75rem',
+                                            borderRadius: '15px',
+                                            fontSize: '0.8rem',
+                                            fontWeight: 'bold'
+                                        }}>
+                                            {hasReview ? 'REVIEWED' : 'PENDING'}
                                         </div>
 
-                                        
-
-                                        {(applicant.applicationReviews?.[reviewUserIdIndex]?.selected ?? false) ? 
-                                        
-                                        <div>
-                                            <br/><h3>Your Review</h3>
-                                            <p><strong>Comment:</strong> {applicant.applicationReviews[reviewUserIdIndex].comment}</p>
-                                            <p><strong>Ranking:</strong> {applicant.applicationReviews[reviewUserIdIndex].ranking}</p>
-                                            <a href={`/lecturers/${applicant.application_id}/edit`}>Edit review</a>
+                                        {/* Applicant Header */}
+                                        <div style={{marginBottom: '1rem', paddingRight: '100px'}}>
+                                            <h3 style={{
+                                                fontSize: '1.25rem', 
+                                                marginBottom: '0.5rem',
+                                                color: 'var(--primary-color)'
+                                            }}>
+                                                {applicant.candidate.user.username}
+                                            </h3>
+                                            
+                                            {selectedCourse === "all" && (
+                                                <div style={{
+                                                    background: 'var(--primary-color)', 
+                                                    color: 'white', 
+                                                    padding: '0.25rem 0.75rem', 
+                                                    borderRadius: '15px', 
+                                                    fontSize: '0.9rem',
+                                                    display: 'inline-block',
+                                                    marginBottom: '0.5rem'
+                                                }}>
+                                                    Course: {courses.find(c => c.course_code === applicant.course.course_code)?.name}
+                                                </div>
+                                            )}
                                         </div>
 
+                                        {/* Applicant Details Grid */}
+                                        <div style={{
+                                            display: 'grid', 
+                                            gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))', 
+                                            gap: '1rem',
+                                            marginBottom: '1.5rem'
+                                        }}>
+                                            <div>
+                                                <p style={{marginBottom: '0.5rem'}}>
+                                                    <strong>Email:</strong> {applicant.candidate.user.email}
+                                                </p>
+                                                <p style={{marginBottom: '0.5rem'}}>
+                                                    <strong>Availability:</strong> 
+                                                    <span style={{
+                                                        background: applicant.availability === 'full-time' ? 'var(--success-color)' : 'var(--warning-color)',
+                                                        color: 'white',
+                                                        padding: '0.2rem 0.5rem',
+                                                        borderRadius: '10px',
+                                                        fontSize: '0.8rem',
+                                                        marginLeft: '0.5rem'
+                                                    }}>
+                                                        {applicant.availability}
+                                                    </span>
+                                                </p>
+                                            </div>
+                                            
+                                            <div>
+                                                <p style={{marginBottom: '0.5rem'}}>
+                                                    <strong>Academic Credentials:</strong> {applicant.academic_credentials}
+                                                </p>
+                                                <p style={{marginBottom: '0.5rem'}}>
+                                                    <strong>Role Type:</strong>
+                                                    <span style={{
+                                                        background: applicant.role_type === 'tutor' ? 'var(--info-color)' : 'var(--secondary-color)',
+                                                        color: 'white',
+                                                        padding: '0.2rem 0.5rem',
+                                                        borderRadius: '10px',
+                                                        fontSize: '0.8rem',
+                                                        marginLeft: '0.5rem'
+                                                    }}>
+                                                        {applicant.role_type}
+                                                    </span>
+                                                </p>
+                                            </div>
+                                        </div>
 
-                                         : (<div>
-                                            <br/><h4>You have not selected this candidate</h4>
-                                            <h4>Create a review to select this candidate</h4>
-                                            <a href={`/lecturers/${applicant.application_id}/create`}>Create review</a>
+                                        {/* Skills Section */}
+                                        <div style={{
+                                            background: 'var(--light-bg)',
+                                            padding: '1rem',
+                                            borderRadius: 'var(--border-radius)',
+                                            marginBottom: '1.5rem'
+                                        }}>
+                                            <strong>Skills:</strong>
+                                            <p style={{marginTop: '0.5rem', lineHeight: '1.5'}}>{applicant.skills}</p>
+                                        </div>
 
-                                            </div>)}
-
-
+                                        {/* Review Section */}
+                                        {hasReview ? (
+                                            <div style={{
+                                                background: 'rgba(16, 185, 129, 0.1)',
+                                                border: '1px solid var(--success-color)',
+                                                padding: '1rem',
+                                                borderRadius: 'var(--border-radius)'
+                                            }}>
+                                                <h4 style={{color: 'var(--success-color)', marginBottom: '0.75rem'}}>
+                                                    Your Review
+                                                </h4>
+                                                <p style={{marginBottom: '0.5rem'}}>
+                                                    <strong>Comment:</strong> {applicant.applicationReviews[reviewUserIdIndex].comment}
+                                                </p>
+                                                <p style={{marginBottom: '1rem'}}>
+                                                    <strong>Ranking:</strong> {applicant.applicationReviews[reviewUserIdIndex].ranking}
+                                                </p>
+                                                <a 
+                                                    href={`/lecturers/${applicant.application_id}/edit`}
+                                                    className="btn btn-secondary"
+                                                    style={{textDecoration: 'none'}}
+                                                >
+                                                    Edit Review
+                                                </a>
+                                            </div>
+                                        ) : (
+                                            <div style={{
+                                                background: 'rgba(107, 114, 128, 0.1)',
+                                                border: '1px solid var(--text-light)',
+                                                padding: '1rem',
+                                                borderRadius: 'var(--border-radius)',
+                                                textAlign: 'center'
+                                            }}>
+                                                <h4 style={{color: 'var(--text-light)', marginBottom: '0.75rem'}}>
+                                                    No Review Yet
+                                                </h4>
+                                                <p style={{marginBottom: '1rem', color: 'var(--text-light)'}}>
+                                                    Create a review to select this candidate
+                                                </p>
+                                                <a 
+                                                    href={`/lecturers/${applicant.application_id}/create`}
+                                                    className="btn btn-primary"
+                                                    style={{textDecoration: 'none'}}
+                                                >
+                                                    Create Review
+                                                </a>
+                                            </div>
+                                        )}
                                     </div>
-                                ))}
-                            </div>
-                        ) : (
-                            <p>No applicants found for this course or filter criteria.</p>
-                        )}
-                    </Section>
+                                );
+                            })}
+                        </div>
+                    ) : (
+                        <div style={{
+                            textAlign: 'center', 
+                            padding: '3rem',
+                            background: 'var(--light-bg)',
+                            borderRadius: 'var(--border-radius)',
+                            color: 'var(--text-light)'
+                        }}>
+                            <h3>No applicants found</h3>
+                            <p>Try adjusting your search criteria or selecting a different course.</p>
+                        </div>
                     )}
-                </div>
+                </Section>
+            )}
 
-            
-            <Section title="Visual Representation">
+            {/* Visual Representation Section */}
+            <Section title="Applicant Analytics">
+                <p className="main-p1">Visual representation of applicant popularity and selection statistics</p>
                 
-                <p className="main-p1">This section displays the popularity of all applicants</p>
-                <div className="form-dropdown">
-                    <h3>Sort Applicants By</h3>
+                <div className="form-dropdown" style={{maxWidth: '300px', marginBottom: '2rem'}}>
+                    <h3>View Applicants By</h3>
                     <select value={applicantFilter} onChange={handleApplicantFilterChange} className="form-select">
-                        <option value="most-chosen">most chosen</option>
-                        <option value="least-chosen">least chosen</option>
-                        <option value="not-chosen">not chosen</option>
+                        <option value="most-chosen">Most Chosen</option>
+                        <option value="least-chosen">Least Chosen</option>
+                        <option value="not-chosen">Not Selected</option>
                     </select>
                 </div>
 
                 {applicantFilter === 'most-chosen' && (
                     <div>
-                        <h3> Applicants Sorted by Most Chosen: </h3>
-                            {mostChosenApplicants.map(applicant => (
-                                <div className="section" key={applicant.application_id}>
-                                    <strong>#{applicant.timesChosen}</strong>
-                                    <p>{applicant.candidate.user.username}</p>
-                                    <p>Availability: {applicant.availability}</p>
-                                    <p>Academic Credentials: {applicant.academic_credentials}</p>
-                                    <p>Email: {applicant.candidate.user.email}</p>
-                                
-                                    {/* {Object.entries(applicant.comments).map(([lecturerId, comment]) => (
-                                        <div key={lecturerId}>
-                                            <p>Comments from lecturers: </p>
-                                            <p>{getLecturerName(lecturerId)}: {comment}</p>
+                        <h3 style={{marginBottom: '1.5rem', color: 'var(--success-color)'}}>
+                            Most Popular Applicants
+                        </h3>
+                        <div style={{display: 'grid', gap: '1rem'}}>
+                            {mostChosenApplicants.map((applicant, index) => (
+                                <div className="section" key={applicant.application_id} style={{
+                                    border: index < 3 ? '2px solid var(--success-color)' : '1px solid var(--border-color)',
+                                    position: 'relative'
+                                }}>
+                                    <div style={{
+                                        position: 'absolute',
+                                        top: '1rem',
+                                        right: '1rem',
+                                        background: index < 3 ? 'var(--success-color)' : 'var(--text-light)',
+                                        color: 'white',
+                                        padding: '0.5rem',
+                                        borderRadius: '50%',
+                                        fontWeight: 'bold',
+                                        minWidth: '40px',
+                                        textAlign: 'center'
+                                    }}>
+                                        #{index + 1}
+                                    </div>
+                                    <div style={{paddingRight: '60px'}}>
+                                        <div style={{
+                                            fontSize: '1.5rem',
+                                            fontWeight: 'bold',
+                                            color: 'var(--primary-color)',
+                                            marginBottom: '0.5rem'
+                                        }}>
+                                            Selected {applicant.timesChosen} time{applicant.timesChosen !== 1 ? 's' : ''}
                                         </div>
-                                    ))} */}
+                                        <h4 style={{marginBottom: '0.75rem'}}>{applicant.candidate.user.username}</h4>
+                                        <div style={{display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '0.5rem'}}>
+                                            <p><strong>Availability:</strong> {applicant.availability}</p>
+                                            <p><strong>Credentials:</strong> {applicant.academic_credentials}</p>
+                                            <p><strong>Email:</strong> {applicant.candidate.user.email}</p>
+                                        </div>
+                                    </div>
                                 </div>
                             ))}
+                        </div>
                     </div>
                 )}
                 
                 {applicantFilter === 'least-chosen' && (
                     <div>
-                        <h3> Applicants Sorted by Least Chosen: </h3>
+                        <h3 style={{marginBottom: '1.5rem', color: 'var(--warning-color)'}}>
+                            Least Selected Applicants
+                        </h3>
+                        <div style={{display: 'grid', gap: '1rem'}}>
                             {leastChosenApplicants.map(applicant => (
-                                <div className="section" key={applicant.application_id}>
-                                    <p>#{applicant.timesChosen}</p>
-                                    <p>{applicant.candidate.user.username}</p>
-                                    <p>Email: {applicant.candidate.user.email}</p>
-                                
-                                    {/* {Object.entries(applicant.comments).map(([lecturerId, comment]) => (
-                                        <div key={lecturerId}>
-                                            <p>Comments from lecturers: </p>
-                                            <p>{getLecturerName(lecturerId)}: {comment}</p>
+                                <div className="section" key={applicant.application_id} style={{
+                                    border: '1px solid var(--warning-color)',
+                                    position: 'relative'
+                                }}>
+                                    <div style={{
+                                        position: 'absolute',
+                                        top: '1rem',
+                                        right: '1rem',
+                                        background: 'var(--warning-color)',
+                                        color: 'white',
+                                        padding: '0.5rem',
+                                        borderRadius: '50%',
+                                        fontWeight: 'bold',
+                                        minWidth: '40px',
+                                        textAlign: 'center'
+                                    }}>
+                                        {applicant.timesChosen}
+                                    </div>
+                                    <div style={{paddingRight: '60px'}}>
+                                        <div style={{
+                                            fontSize: '1.2rem',
+                                            fontWeight: 'bold',
+                                            color: 'var(--warning-color)',
+                                            marginBottom: '0.5rem'
+                                        }}>
+                                            Selected {applicant.timesChosen} time{applicant.timesChosen !== 1 ? 's' : ''}
                                         </div>
-                                    ))} */}
+                                        <h4 style={{marginBottom: '0.75rem'}}>{applicant.candidate.user.username}</h4>
+                                        <p><strong>Email:</strong> {applicant.candidate.user.email}</p>
+                                    </div>
                                 </div>
                             ))}
+                        </div>
                     </div>
                 )}
 
                 {applicantFilter === 'not-chosen' && (
                     <div>
-                        <h3> Applicants Who Have Not Been Selected: </h3>
-                            {notSelectedApplicants.length > 0 ? (
-                                notSelectedApplicants.map(applicant => (
-                                    <div className="section" key={applicant.application_id}>
-                                        {/* <p>#{applicant.timesChosen}</p> */}
-                                        <p>{applicant.candidate.user.username}</p>
-                                        <p>Email: {applicant.candidate.user.email}</p>
-                                    
-                                        {/* {Object.entries(applicant.comments).map(([lecturerId, comment]) => (
-                                            <div key={lecturerId}>
-                                                <p>Comments from lecturers: </p>
-                                                <p>{getLecturerName(lecturerId)}: {comment}</p>
-                                            </div>
-                                        ))} */}
+                        <h3 style={{marginBottom: '1.5rem', color: 'var(--danger-color)'}}>
+                            Unselected Applicants
+                        </h3>
+                        {notSelectedApplicants.length > 0 ? (
+                            <div style={{display: 'grid', gap: '1rem'}}>
+                                {notSelectedApplicants.map(applicant => (
+                                    <div className="section" key={applicant.application_id} style={{
+                                        border: '1px solid var(--danger-color)',
+                                        background: 'rgba(239, 68, 68, 0.05)'
+                                    }}>
+                                        <h4 style={{marginBottom: '0.75rem', color: 'var(--danger-color)'}}>
+                                            {applicant.candidate.user.username}
+                                        </h4>
+                                        <p><strong>Email:</strong> {applicant.candidate.user.email}</p>
                                     </div>
-                                ))
-                            ) : (
-                                <div>All applicants have been selected</div>
-                            )}
+                                ))}
+                            </div>
+                        ) : (
+                            <div style={{
+                                textAlign: 'center',
+                                padding: '3rem',
+                                background: 'var(--light-bg)',
+                                borderRadius: 'var(--border-radius)',
+                                color: 'var(--success-color)'
+                            }}>
+                                <h3>Excellent!</h3>
+                                <p>All applicants have been selected by at least one lecturer.</p>
+                            </div>
+                        )}
                     </div>
                 )}
             </Section>
@@ -542,4 +760,3 @@ export default function Lecturers() {
         )
     );
 }
-

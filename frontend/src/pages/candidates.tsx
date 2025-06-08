@@ -106,7 +106,6 @@ export default function Candidate() {
         }
     }
 
-
     // Validate course code is not null or empty
     const validateCourseCode = (code: string) => {
         return code ? true : false
@@ -192,30 +191,8 @@ export default function Candidate() {
         if (currentUser) {
             createApplication(currentUser.user_id.toString(), selectedCourse, selectedRole, previousRoles, selectedAvailability, skills, selectedAcademicCredentials)
         }
-        
-        
-        // // Create new applicant with all form details
-        // const newApplicant: Applicant = {
-        //     applicantID: (getTotalApplicants() + 1).toString(),
-        //     tutorName: user?.name,
-        //     tutorID: user?.id,
-        //     tutorEmail: user?.email,
-        //     courseCode: selectedCourse,
-        //     roleType: selectedRole,  
-        //     previousRoles: previousRoles,
-        //     availability: selectedAvailability,  
-        //     skills: skills,
-        //     timesChosen: 0,
-        //     academicCredentials: selectedAcademicCredentials,
-        //     selected: {},
-        //     ranking: {},
-        //     comments: {}
-        // }
-
-        // Add applicant to list and create success message
 
         toggleSuccessMessage();
-        
 
         // Reset roles
         setSelectedCourse("");
@@ -232,98 +209,344 @@ export default function Candidate() {
     }
 
     return (
-
-        currentUser?.userRole !== "Candidate" ? (<div> Please login as a Candidate to use this webpage</div>
+        currentUser?.userRole !== "Candidate" ? (
+            <div className="main">
+                <div className="section" style={{textAlign: 'center', padding: '3rem'}}>
+                    <h2 style={{color: 'var(--danger-color)', marginBottom: '1rem'}}>Access Denied</h2>
+                    <p>Please login as a Candidate to use this webpage</p>
+                </div>
+            </div>
         ) : (
-            <div className="main">  
-                <h1 className="main-h1">Candidate Dashboard</h1>
-                {successMessage ? ( <div>{successMessage}</div>
-                ) : (
-                    !formActive ? (
-                        <div className="section">
-                            <p className="main-p1"> Welcome to the Candidate Dashboard. <br/> Here you can create create applications for tutor or lab-assistant based roles</p>
-                            <button onClick={() => toggleForm(true)} className="btn btn-primary">
-                                Create Application
+            <div className="main">
+                {/* Header Section */}
+                <div className="hero-section" style={{marginBottom: '2rem'}}>
+                    <h1 className="hero-subtitle">Candidate Dashboard</h1>
+                    <p className="hero-description">
+                        Apply for tutor and lab assistant positions across various courses. Create and manage your applications with ease.
+                    </p>
+                </div>
+
+                {successMessage ? (
+                    <div style={{
+                        background: 'var(--success-color)',
+                        color: 'white',
+                        padding: '2rem',
+                        borderRadius: 'var(--border-radius)',
+                        textAlign: 'center',
+                        marginBottom: '2rem',
+                        boxShadow: 'var(--shadow)'
+                    }}>
+                        <h3 style={{marginBottom: '0.5rem'}}>Success!</h3>
+                        <p>{successMessage}</p>
+                    </div>
+                ) : !formActive ? (
+                    /* Dashboard Welcome Section */
+                    <div className="section" style={{textAlign: 'center', padding: '3rem'}}>
+                        <div style={{maxWidth: '600px', margin: '0 auto'}}>
+                            <h2 style={{color: 'var(--primary-color)', marginBottom: '1.5rem'}}>
+                                Welcome to Your Dashboard
+                            </h2>
+                            <p style={{
+                                fontSize: '1.1rem', 
+                                color: 'var(--text-light)', 
+                                marginBottom: '2rem',
+                                lineHeight: '1.6'
+                            }}>
+                                Ready to join our academic community? Create applications for tutor or lab assistant positions 
+                                and showcase your skills and experience to potential course coordinators.
+                            </p>
+                            
+                            <div style={{
+                                background: 'var(--light-bg)',
+                                padding: '1.5rem',
+                                borderRadius: 'var(--border-radius)',
+                                marginBottom: '2rem'
+                            }}>
+                                <h3 style={{color: 'var(--text-color)', marginBottom: '1rem'}}>Application Process</h3>
+                                <div style={{display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: '1rem', textAlign: 'center'}}>
+                                    <div>
+                                        <div style={{
+                                            background: 'var(--primary-color)',
+                                            color: 'white',
+                                            width: '40px',
+                                            height: '40px',
+                                            borderRadius: '50%',
+                                            display: 'flex',
+                                            alignItems: 'center',
+                                            justifyContent: 'center',
+                                            margin: '0 auto 0.5rem',
+                                            fontWeight: 'bold'
+                                        }}>1</div>
+                                        <p style={{fontSize: '0.9rem'}}>Choose Course</p>
+                                    </div>
+                                    <div>
+                                        <div style={{
+                                            background: 'var(--primary-color)',
+                                            color: 'white',
+                                            width: '40px',
+                                            height: '40px',
+                                            borderRadius: '50%',
+                                            display: 'flex',
+                                            alignItems: 'center',
+                                            justifyContent: 'center',
+                                            margin: '0 auto 0.5rem',
+                                            fontWeight: 'bold'
+                                        }}>2</div>
+                                        <p style={{fontSize: '0.9rem'}}>Select Role</p>
+                                    </div>
+                                    <div>
+                                        <div style={{
+                                            background: 'var(--primary-color)',
+                                            color: 'white',
+                                            width: '40px',
+                                            height: '40px',
+                                            borderRadius: '50%',
+                                            display: 'flex',
+                                            alignItems: 'center',
+                                            justifyContent: 'center',
+                                            margin: '0 auto 0.5rem',
+                                            fontWeight: 'bold'
+                                        }}>3</div>
+                                        <p style={{fontSize: '0.9rem'}}>Submit Details</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <button 
+                                onClick={() => toggleForm(true)} 
+                                className="btn btn-primary btn-lg"
+                                style={{
+                                    minWidth: '200px',
+                                    boxShadow: 'var(--shadow)'
+                                }}
+                            >
+                                Create New Application
                             </button>
                         </div>
-                    ) : (
-                        <div className="section">
+                    </div>
+                ) : (
+                    /* Application Form */
+                    <div className="section" style={{maxWidth: '800px', margin: '0 auto'}}>
+                        <div style={{marginBottom: '2rem', textAlign: 'center'}}>
+                            <h2 style={{color: 'var(--primary-color)', marginBottom: '0.5rem'}}>
+                                New Application
+                            </h2>
+                            <p style={{color: 'var(--text-light)'}}>
+                                Fill out all fields to submit your application
+                            </p>
+                        </div>
+
+                        <form style={{display: 'grid', gap: '1.5rem'}}>
+                            {/* Course Selection */}
                             <div className="form-dropdown">
-                                <h3>Available courses</h3>
-                                <select value={selectedCourse} onChange={handleCourseChange} className="form-select">
+                                <h3>Available Courses</h3>
+                                <select 
+                                    value={selectedCourse} 
+                                    onChange={handleCourseChange} 
+                                    className="form-select"
+                                    style={{
+                                        border: errors.courseCode ? '2px solid var(--danger-color)' : '1px solid var(--border-color)'
+                                    }}
+                                >
                                     <option value="">Select a Course</option>
                                     {courses.map(course => (
-                                    <option key={course.course_code} value={course.course_code}>
-                                        {course.course_code} - {course.name}
-                                    </option>
+                                        <option key={course.course_code} value={course.course_code}>
+                                            {course.course_code} - {course.name}
+                                        </option>
                                     ))}
                                 </select>
-                                {errors.courseCode && <p className="error">{errors.courseCode}</p>}
-                                </div>
+                                {errors.courseCode && (
+                                    <p className="error" style={{
+                                        background: 'rgba(239, 68, 68, 0.1)',
+                                        padding: '0.5rem',
+                                        borderRadius: 'var(--border-radius)',
+                                        marginTop: '0.5rem'
+                                    }}>
+                                        {errors.courseCode}
+                                    </p>
+                                )}
+                            </div>
 
+                            {/* Role Selection */}
                             <div className="form-dropdown">
-                                <h3>Select a role</h3>
-                                <select value={selectedRole} onChange={handleRoleChange} className="form-select">
+                                <h3>Select a Role</h3>
+                                <select 
+                                    value={selectedRole} 
+                                    onChange={handleRoleChange} 
+                                    className="form-select"
+                                    style={{
+                                        border: errors.roleType ? '2px solid var(--danger-color)' : '1px solid var(--border-color)'
+                                    }}
+                                >
                                     <option value="">Select a role</option>
                                     <option value="Tutor">Tutor</option>
                                     <option value="Lab Assistant">Lab Assistant</option>
                                 </select>
-                                {errors.roleType && <p className="error">{errors.roleType}</p>}
+                                {errors.roleType && (
+                                    <p className="error" style={{
+                                        background: 'rgba(239, 68, 68, 0.1)',
+                                        padding: '0.5rem',
+                                        borderRadius: 'var(--border-radius)',
+                                        marginTop: '0.5rem'
+                                    }}>
+                                        {errors.roleType}
+                                    </p>
+                                )}
                             </div>
 
+                            {/* Previous Roles */}
                             <div className="form-text">
-                                <h3>Describe any roles you have had previously</h3>
-                                <textarea id="previous-roles" value={previousRoles} rows={3} onChange={handlePreviousRoleChange}
+                                <h3>Previous Experience</h3>
+                                <p style={{fontSize: '0.9rem', color: 'var(--text-light)', marginBottom: '0.5rem'}}>
+                                    Describe any relevant roles or experience you have had previously
+                                </p>
+                                <textarea 
+                                    id="previous-roles" 
+                                    value={previousRoles} 
+                                    rows={4} 
+                                    onChange={handlePreviousRoleChange}
+                                    placeholder="e.g., Teaching assistant for mathematics, Lab supervisor for chemistry courses..."
+                                    style={{
+                                        border: errors.previousRoles ? '2px solid var(--danger-color)' : '1px solid var(--border-color)',
+                                        resize: 'vertical',
+                                        minHeight: '100px'
+                                    }}
                                 />
-                                {errors.previousRoles && <p className="error">{errors.previousRoles}</p>}
+                                <div style={{fontSize: '0.8rem', color: 'var(--text-light)', marginTop: '0.25rem'}}>
+                                    {previousRoles.length}/1000 characters
+                                </div>
+                                {errors.previousRoles && (
+                                    <p className="error" style={{
+                                        background: 'rgba(239, 68, 68, 0.1)',
+                                        padding: '0.5rem',
+                                        borderRadius: 'var(--border-radius)',
+                                        marginTop: '0.5rem'
+                                    }}>
+                                        {errors.previousRoles}
+                                    </p>
+                                )}
                             </div>
 
+                            {/* Availability */}
                             <div className="form-dropdown">
-                                <h3>Availabilites</h3>
-                                <select value={selectedAvailability} onChange={handleAvailabilityChange} className="form-select">
+                                <h3>Availability</h3>
+                                <select 
+                                    value={selectedAvailability} 
+                                    onChange={handleAvailabilityChange} 
+                                    className="form-select"
+                                    style={{
+                                        border: errors.availability ? '2px solid var(--danger-color)' : '1px solid var(--border-color)'
+                                    }}
+                                >
                                     <option value="">Select an Availability</option>
                                     <option value="part-time">Part Time</option>
                                     <option value="full-time">Full Time</option>
                                 </select>
-                                {errors.availability && <p className="error">{errors.availability}</p>}
+                                {errors.availability && (
+                                    <p className="error" style={{
+                                        background: 'rgba(239, 68, 68, 0.1)',
+                                        padding: '0.5rem',
+                                        borderRadius: 'var(--border-radius)',
+                                        marginTop: '0.5rem'
+                                    }}>
+                                        {errors.availability}
+                                    </p>
+                                )}
                             </div>
 
+                            {/* Skills */}
                             <div className="form-text">
-                                <h3>Describe any skills you have</h3>
-                                <textarea id="skills" value={skills} rows={3} onChange={handleSkillsChange}
+                                <h3>Skills & Qualifications</h3>
+                                <p style={{fontSize: '0.9rem', color: 'var(--text-light)', marginBottom: '0.5rem'}}>
+                                    Highlight your relevant skills, technical abilities, and qualifications
+                                </p>
+                                <textarea 
+                                    id="skills" 
+                                    value={skills} 
+                                    rows={4} 
+                                    onChange={handleSkillsChange}
+                                    placeholder="e.g., Programming languages (Python, Java), Data analysis, Communication skills, Subject expertise..."
+                                    style={{
+                                        border: errors.skills ? '2px solid var(--danger-color)' : '1px solid var(--border-color)',
+                                        resize: 'vertical',
+                                        minHeight: '100px'
+                                    }}
                                 />
-                                {errors.skills && <p className="error">{errors.skills}</p>}
+                                <div style={{fontSize: '0.8rem', color: 'var(--text-light)', marginTop: '0.25rem'}}>
+                                    {skills.length}/1000 characters
+                                </div>
+                                {errors.skills && (
+                                    <p className="error" style={{
+                                        background: 'rgba(239, 68, 68, 0.1)',
+                                        padding: '0.5rem',
+                                        borderRadius: 'var(--border-radius)',
+                                        marginTop: '0.5rem'
+                                    }}>
+                                        {errors.skills}
+                                    </p>
+                                )}
                             </div>
 
+                            {/* Academic Credentials */}
                             <div className="form-dropdown">
                                 <h3>Academic Credentials</h3>
-                                <select value={selectedAcademicCredentials} onChange={handleAcademicCredentialsChange} className="form-select">
-                                    <option value="">Select Academic Credentials </option>
+                                <select 
+                                    value={selectedAcademicCredentials} 
+                                    onChange={handleAcademicCredentialsChange} 
+                                    className="form-select"
+                                    style={{
+                                        border: errors.academicCredentials ? '2px solid var(--danger-color)' : '1px solid var(--border-color)'
+                                    }}
+                                >
+                                    <option value="">Select Academic Credentials</option>
                                     <option value="diploma">Diploma</option>
-                                    <option value="associate-degree">Associate degree</option>
-                                    <option value="bachelors-degree">Bachelors degree</option>
-                                    <option value="masters-degree">Masters degree</option>
-                                    <option value="professional-degree">Professional degree</option>
-                                    <option value="doctoral-degree">Doctoral degree</option>
+                                    <option value="associate-degree">Associate Degree</option>
+                                    <option value="bachelors-degree">Bachelor's Degree</option>
+                                    <option value="masters-degree">Master's Degree</option>
+                                    <option value="professional-degree">Professional Degree</option>
+                                    <option value="doctoral-degree">Doctoral Degree</option>
                                     <option value="certificate">Certificate</option>
                                     <option value="none">None</option>
                                     <option value="other">Other</option>
                                 </select>
-                                {errors.academicCredentials && <p className="error">{errors.academicCredentials}</p>}
+                                {errors.academicCredentials && (
+                                    <p className="error" style={{
+                                        background: 'rgba(239, 68, 68, 0.1)',
+                                        padding: '0.5rem',
+                                        borderRadius: 'var(--border-radius)',
+                                        marginTop: '0.5rem'
+                                    }}>
+                                        {errors.academicCredentials}
+                                    </p>
+                                )}
                             </div>
 
-                            <button onClick={handleSubmit} className="btn btn-primary">
-                                Submit Application
-                            </button>
-
-
-                            <div className="btn-return">
-                                <button onClick={() => toggleForm(false)} className="btn">
-                                    Return
+                            {/* Action Buttons */}
+                            <div style={{
+                                display: 'flex', 
+                                gap: '1rem', 
+                                marginTop: '2rem',
+                                justifyContent: 'center'
+                            }}>
+                                <button 
+                                    type="button"
+                                    onClick={handleSubmit} 
+                                    className="btn btn-primary btn-lg"
+                                    style={{minWidth: '150px'}}
+                                >
+                                    Submit Application
+                                </button>
+                                <button 
+                                    type="button"
+                                    onClick={() => toggleForm(false)} 
+                                    className="btn btn-outline"
+                                    style={{minWidth: '150px'}}
+                                >
+                                    Cancel
                                 </button>
                             </div>
-                        </div>
-                    )
+                        </form>
+                    </div>
                 )}
             </div>
         )
