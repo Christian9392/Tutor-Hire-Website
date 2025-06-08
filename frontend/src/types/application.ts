@@ -59,6 +59,10 @@ export interface Application {
         comment: string;
         lecturer: {
             lecturer_id: number;
+            user: {
+                user_id: number;
+                username: string;
+            }
         };
     }]
 }
