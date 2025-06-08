@@ -239,7 +239,7 @@ export default function Home() {
         </div>
 
         {/* info sec */}
-        <Section title="How It Works" id="how-it-works">
+        <Section title="How It Works">
             <div style={{textAlign: 'center', marginBottom: '3rem'}}>
                 <p style={{
                     fontSize: '1.1rem',
