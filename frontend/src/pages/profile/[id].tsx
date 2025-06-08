@@ -152,7 +152,7 @@ export default function Profile() {
                 </div>
             ) : (
                 <div className="main">
-                    {/* Hero Section */}
+                    {/* hero sec */}
                     <div className="hero-section" style={{marginBottom: '2rem'}}>
                         <h1 className="hero-subtitle">Welcome back, {user?.username}!</h1>
                         <p className="hero-description">
@@ -160,7 +160,7 @@ export default function Profile() {
                         </p>
                     </div>
 
-                    {/* Profile Information */}
+                    {/* profile info */}
                     <div style={{display: 'grid', gap: '1.5rem', marginBottom: '2rem'}}>
                         <Section title="Profile Information">
                             <div style={{
@@ -168,7 +168,7 @@ export default function Profile() {
                                 gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', 
                                 gap: '2rem'
                             }}>
-                                {/* Basic Info Card */}
+                                {/* basic info card */}
                                 <div style={{
                                     background: 'var(--light-bg)',
                                     padding: '1.5rem',
@@ -208,7 +208,7 @@ export default function Profile() {
                                     </div>
                                 </div>
 
-                                {/* Account Details Card */}
+                                {/* account details */}
                                 <div style={{
                                     background: 'var(--light-bg)',
                                     padding: '1.5rem',
@@ -265,14 +265,14 @@ export default function Profile() {
                             </div>
                         </Section>
 
-                        {/* Quick Actions */}
+                        {/* actions */}
                         <Section title="Quick Actions">
                             <div style={{
                                 display: 'grid', 
                                 gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))', 
                                 gap: '1.5rem'
                             }}>
-                                {/* Role Dashboard Card */}
+                                {/* dashboard  */}
                                 <div style={{
                                     background: 'linear-gradient(135deg, var(--primary-color) 0%, var(--primary-dark) 100%)',
                                     color: 'white',
