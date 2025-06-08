@@ -178,12 +178,12 @@ export default function Candidate() {
         }
 
         if (currentUser) {
-            const hasDuplicate = await checkDuplicateApplication(currentUser.user_id, selectedCourse, selectedRole); // Pass selectedRole here
+            const hasDuplicate = await checkDuplicateApplication(currentUser.user_id, selectedCourse, selectedRole); 
             
             if (hasDuplicate) {
                 setErrors(prev => ({
                     ...prev, 
-                    courseCode: `You have already applied for this course as a ${selectedRole}` // Update error message for clarity
+                    courseCode: `You have already applied for this course as a ${selectedRole}`
                 }));
                 return;
             }

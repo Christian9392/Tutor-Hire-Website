@@ -20,10 +20,6 @@ const applicationService = {
         const { data } = await axios.get(`${API_BASE_URL}/application/${id}`);
         return data;
     },
-
-
-
-    
 };
 
 export default applicationService;

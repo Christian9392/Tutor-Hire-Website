@@ -51,13 +51,6 @@ export class UserController {
     //TEMP CODE TO INSERT USERS -------------------------------------------------------------------------------------------
     // Go to localhost:3001/api/insertdummydata and it will auto insert users , MAKE SURE YOU DROP ALL TABLES FIRST
     async insertUserData (req: Request, res: Response) {
-        // const dummyUsers = [
-        //     { email: 'test@test.com', password: 'Test123!', name: 'dev', roleType: "Admin" },
-        //     { email: 'johnsmith@teachteam.com', password: 'JohnSmith12@', name: 'John Smith', roleType: "Candidate" },
-        //     { email: 'janegold@teachteam.com', password: 'JaneGold12@', name: 'Jane Gold', roleType: "Candidate" },
-        //     { email: 'markgrayson@teachteam.com', password: 'MarkGrayson12@', name: 'Mark Grayson', roleType: "Lecturer" },
-        //     { email: 'rizzler@teachteam.com', password: 'RizzLer12@', name: 'Rizz Ler', roleType: "Lecturer" }
-        // ];
         const dummyUsers = [
             { username: 'admin', password: 'admin', email: 'admin@admin.com', roleType: "Admin" },
             { username: 'JohnSmith12', password: 'JohnSmith12@', email: 'johnsmith@teachteam.com', roleType: "Candidate" },
@@ -102,8 +95,6 @@ export class UserController {
             if (isNaN(userId)) {
                 return res.status(400).json({ message: "Invalid User ID provided." });
             }
-
-            // Call getUserRole to get the role; it now correctly uses the validated userId
             const { userRole } = await this.getUserRole(req);
 
             const user = await this.userRepo.findOneBy({user_id: userId})

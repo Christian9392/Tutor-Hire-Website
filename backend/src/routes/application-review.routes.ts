@@ -4,7 +4,6 @@ import { ApplicationReviewController } from "../controller/ApplicationReviewCont
 const router = Router();
 const applicationReviewController = new ApplicationReviewController();
 
-// Course routes
 router.get("/:id", (req, res) => applicationReviewController.getOne(req, res));
 router.delete("/:id", (req, res) => applicationReviewController.delete(req, res));
 router.put("/:id", (req, res) => applicationReviewController.update(req, res));
