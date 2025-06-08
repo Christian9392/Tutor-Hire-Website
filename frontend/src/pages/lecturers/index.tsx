@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import { useAuth } from "../../context/AuthContext";
 import { Course } from "../../types/course";
 import { useData } from "../../context/DataContext";
@@ -27,17 +27,14 @@ export default function Lecturers() {
     // const { applicants: allApplicants, updateApplicant } = useData();
 
 
-    const fetchApplicants = async () => {
-        try {
-
-            // first fetch all applications
-            const allApplications: Application[] =  await applicationService.getAllApplications()
-            setApplications(allApplications);
-        
-        } catch (error) {
-            console.log("error fetching applications", error)
-        }
+const fetchApplicants = useCallback(async () => { // <--- ENSURE THIS LINE IS PRESENT
+    try {
+      const allApplications: Application[] = await applicationService.getAllApplications();
+      setApplications(allApplications);
+    } catch (error) {
+      console.error("Error fetching applications", error);
     }
+  }, []);
 
     // Update course list on mount
     const [courses, setCourses] = useState<Course[]>([]);
@@ -49,7 +46,7 @@ export default function Lecturers() {
     // Make sure allAplicants stay constant
     useEffect(() => {
         fetchApplicants();
-    }, [])
+    }, [fetchApplicants])
     
 
     // Validation functions for all user inputs
@@ -284,22 +281,7 @@ export default function Lecturers() {
 
     
     const [reviewUserIdIndex, setReviewuserIdIndex] = useState<number>(0);
-     const findReviewUserId = () => {
-        filteredApplicants.forEach(applicant => {
-            let idx = -1;
-            applicant.applicationReviews.forEach(review => {
-                idx++;
-                if (review.lecturer.user.username === currentUser?.username) {
-                    setReviewuserIdIndex(idx)
-                }
-                
-            });
-        });
-    }
 
-    useEffect(() => {
-        findReviewUserId()
-    }, [])
   
 
     
@@ -389,49 +371,57 @@ export default function Lecturers() {
                         {sortBy && (<h3>Sorted by: {sortBy} </h3>)}
 
                         {filteredApplicants.length > 0 ? (
-                            <div className="applicants-list">
-                                {filteredApplicants.map(applicant => (
-                                    <div 
-                                        key={applicant.application_id}
-                                        className={`section`}
-                                    >
-                                    
-                                        <h3>{applicant.candidate.user.username}</h3>
+                        <div className="applicants-list">
+                            {filteredApplicants.map(applicant => {
+                            // Find the current user's review for *this specific applicant*
+                            const lecturerReview = applicant.applicationReviews.find(
+                                (review) => review.lecturer.user.username === currentUser?.username
+                            );
+                            const hasReviewed = !!lecturerReview;
 
-                                        {selectedCourse === "all" && (<div><strong>Course Name: </strong>{courses.find(c => c.course_code === applicant.course.course_code)?.name}</div>)}
+                            return (
+                                <div 
+                                key={applicant.application_id}
+                                className="section"
+                                >
+                                <h3>{applicant.candidate.user.username}</h3>
 
-                                        <p><strong>Email:</strong> {applicant.candidate.user.email}</p>
-                                        <p><strong>Availability:</strong> {applicant.availability}</p>
-                                        <p><strong>Academic Credentials:</strong> {applicant.academic_credentials}</p>
-
-                                        <div className="skills">
-                                            <strong>Skills: </strong>
-                                            {applicant.skills}
-                                        </div>
-
-                                        
-
-                                        {(applicant.applicationReviews?.[reviewUserIdIndex]?.selected ?? false) ? 
-                                        
-                                        <div>
-                                            <br/><h3>Your Review</h3>
-                                            <p><strong>Comment:</strong> {applicant.applicationReviews[reviewUserIdIndex].comment}</p>
-                                            <p><strong>Ranking:</strong> {applicant.applicationReviews[reviewUserIdIndex].ranking}</p>
-                                            <a href={`/lecturers/${applicant.application_id}/edit`}>Edit review</a>
-                                        </div>
-
-
-                                         : (<div>
-                                            <br/><h4>You have not selected this candidate</h4>
-                                            <h4>Create a review to select this candidate</h4>
-                                            <a href={`/lecturers/${applicant.application_id}/create`}>Create review</a>
-
-                                            </div>)}
-
-
+                                {selectedCourse === "all" && (
+                                    <div>
+                                    <strong>Course Name: </strong>
+                                    {courses.find(c => c.course_code === applicant.course.course_code)?.name}
                                     </div>
-                                ))}
-                            </div>
+                                )}
+
+                                <p><strong>Email:</strong> {applicant.candidate.user.email}</p>
+                                <p><strong>Availability:</strong> {applicant.availability}</p>
+                                <p><strong>Academic Credentials:</strong> {applicant.academic_credentials}</p>
+
+                                <div className="skills">
+                                    <strong>Skills: </strong>{applicant.skills}
+                                </div>
+
+                                {hasReviewed ? (
+                                    <div>
+                                    <br />
+                                    <h3>Your Review</h3>
+                                    <p>{lecturerReview.application_review_id}</p>
+                                    <p><strong>Comment:</strong> {lecturerReview.comment}</p>
+                                    <p><strong>Ranking:</strong> {lecturerReview.ranking}</p>
+                                    <a href={`/lecturers/${lecturerReview.application_review_id}/edit`}>Edit review</a>
+                                    </div>
+                                ) : (
+                                    <div>
+                                    <br />
+                                    <h4>You have not selected this candidate</h4>
+                                    <h4>Create a review to select this candidate</h4>
+                                    <a href={`/lecturers/${applicant.application_id}/create`}>Create review</a>
+                                    </div>
+                                )}
+                                </div>
+                            );
+                            })}
+                        </div>
                         ) : (
                             <p>No applicants found for this course or filter criteria.</p>
                         )}
