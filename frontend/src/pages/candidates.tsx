@@ -501,8 +501,8 @@ export default function Candidate() {
                                     <option value="">Select Academic Credentials</option>
                                     <option value="diploma">Diploma</option>
                                     <option value="associate-degree">Associate Degree</option>
-                                    <option value="bachelors-degree">Bachelor's Degree</option>
-                                    <option value="masters-degree">Master's Degree</option>
+                                    <option value="bachelors-degree">Bachelor&apos;s Degree</option>
+                                    <option value="masters-degree">Master&apos;s Degree</option>
                                     <option value="professional-degree">Professional Degree</option>
                                     <option value="doctoral-degree">Doctoral Degree</option>
                                     <option value="certificate">Certificate</option>

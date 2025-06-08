@@ -5,8 +5,6 @@ import { useData } from "../../context/DataContext";
 import Section from "@/components/Section";
 import applicationService from "@/services/applicationService";
 import { Application } from "../../types/application";
-import userService from "@/services/userService";
-import { Link } from "react-router-dom";
 
 export default function Lecturers() {
 
@@ -25,7 +23,7 @@ export default function Lecturers() {
     // Context initializations
     const { currentUser } = useAuth();
 
-const fetchApplicants = useCallback(async () => { // <--- ENSURE THIS LINE IS PRESENT
+const fetchApplicants = useCallback(async () => { 
     try {
       const allApplications: Application[] = await applicationService.getAllApplications();
       setApplications(allApplications);
@@ -44,7 +42,7 @@ const fetchApplicants = useCallback(async () => { // <--- ENSURE THIS LINE IS PR
     // Make sure allAplicants stay constant
     useEffect(() => {
         fetchApplicants();
-    }, [])
+    }, [fetchApplicants])
     
 
     // Validation functions for all user inputs
@@ -447,13 +445,16 @@ const fetchApplicants = useCallback(async () => { // <--- ENSURE THIS LINE IS PR
                     {filteredApplicants.length > 0 ? (
                         <div className="applicants-list" style={{display: 'grid', gap: '1rem'}}>
                             {filteredApplicants.map(applicant => {
-                                const hasReview = applicant.applicationReviews?.[reviewUserIdIndex]?.selected ?? false;
+                            const lecturerReview = applicant.applicationReviews.find(
+                                (review) => review.lecturer.user.username === currentUser?.username
+                            );
+                                 const hasReviewed = !!lecturerReview;
                                 return (
                                     <div 
                                         key={applicant.application_id}
                                         className="section"
                                         style={{
-                                            border: hasReview ? '2px solid var(--success-color)' : '1px solid var(--border-color)',
+                                            border: hasReviewed ? '2px solid var(--success-color)' : '1px solid var(--border-color)',
                                             position: 'relative',
                                             transition: 'var(--transition)'
                                         }}
@@ -463,14 +464,14 @@ const fetchApplicants = useCallback(async () => { // <--- ENSURE THIS LINE IS PR
                                             position: 'absolute',
                                             top: '1rem',
                                             right: '1rem',
-                                            background: hasReview ? 'var(--success-color)' : 'var(--text-light)',
+                                            background: hasReviewed ? 'var(--success-color)' : 'var(--text-light)',
                                             color: 'white',
                                             padding: '0.25rem 0.75rem',
                                             borderRadius: '15px',
                                             fontSize: '0.8rem',
                                             fontWeight: 'bold'
                                         }}>
-                                            {hasReview ? 'REVIEWED' : 'PENDING'}
+                                            {hasReviewed ? 'REVIEWED' : 'PENDING'}
                                         </div>
 
                                         {/* Applicant Header */}
@@ -556,7 +557,7 @@ const fetchApplicants = useCallback(async () => { // <--- ENSURE THIS LINE IS PR
                                         </div>
 
                                         {/* Review Section */}
-                                        {hasReview ? (
+                                        {hasReviewed ? (
                                             <div style={{
                                                 background: 'rgba(16, 185, 129, 0.1)',
                                                 border: '1px solid var(--success-color)',
@@ -573,7 +574,7 @@ const fetchApplicants = useCallback(async () => { // <--- ENSURE THIS LINE IS PR
                                                     <strong>Ranking:</strong> {applicant.applicationReviews[reviewUserIdIndex].ranking}
                                                 </p>
                                                 <a 
-                                                    href={`/lecturers/${applicant.application_id}/edit`}
+                                                    href={`/lecturers/${lecturerReview.application_review_id}/edit`}
                                                     className="btn btn-secondary"
                                                     style={{textDecoration: 'none'}}
                                                 >
