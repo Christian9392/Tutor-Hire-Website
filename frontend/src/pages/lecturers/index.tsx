@@ -21,6 +21,7 @@ export default function Lecturers() {
     const [applicantFilter, setApplicantFilter] = useState<string>('most-chosen');
     const [showAvailabilityFilter, setAvailabilityFilter] = useState<boolean>(false);
     const [sortByAvailabilities, setSortByAvailabilites] = useState<string>('');
+    const [sortByRoleType, setSortByRoleType] = useState<string>(''); 
 
     // Context initializations
     const { currentUser } = useAuth();
@@ -81,12 +82,12 @@ export default function Lecturers() {
     }
 
     // Check that the rank can only be between 1 and total applicants for this course
-    // const validateRanking = (rank: number) => {
-    //     if (rank >= 0 && rank <= applicants.length) {
-    //         return true;
-    //     }
-    //     return false;
-    // }
+    const validateRanking = (rank: number) => {
+        if (rank >= 0 && rank <= applications.length) {
+            return true;
+        }
+        return false;
+    }
 
     // Validate that the user input isnt too long or negative
     const validateComment = (comment: string) => {
@@ -129,6 +130,10 @@ export default function Lecturers() {
         if (validateApplicantFilter(event.target.value)) {
             setApplicantFilter(event.target.value);
         }
+    }
+
+    const handleRoleTypeChange = (event: React.ChangeEvent<HTMLSelectElement>) => {
+        setSortByRoleType(event.target.value);
     }
 
 
@@ -186,6 +191,18 @@ export default function Lecturers() {
                     const courseB = courses.find(c => c.course_code === b.course.course_code)?.name || '';
                 return courseA.localeCompare(courseB);
                 });
+            }
+
+            if (sortByRoleType === 'lab-assistant' || sortByRoleType === 'tutor') {
+                allCourseApplicants.sort((a, b) => {
+                    if (a.role_type === sortByRoleType) {
+                        return -1;
+                    }
+                    if (b.role_type === sortByRoleType) {
+                        return 1;
+                    }
+                    return 0;
+                })
             }
             return allCourseApplicants;
         }
@@ -341,6 +358,8 @@ export default function Lecturers() {
                                         <option value="skills">Search by Skills</option>
                                         <option value="availability">Search by Availability</option>
                                         <option value="course">Search by Course Name</option>
+                                        <option value="tutor">Tutor</option>
+                                        <option value="lab-assistant">Lab Assistant</option>
                                     </select>
 
                                     <div className="form-text">
@@ -358,7 +377,7 @@ export default function Lecturers() {
                                         <option value="availability">Sort by Availability</option>
                                     </select>
 
-                                    {selectedCourse !== "all" && (<p className="error">Note: Sorting by course name only works when you select &quotAll; applicants&quot; under &quot;Select a Course&quot;</p>)}
+                                    {selectedCourse !== "all" && (<p className="error">Note: Sorting by course name only works when you select &quot;applicants&quot; under &quot;Select a Course&quot;</p>)}
                                 </div>
                             
                                 {showAvailabilityFilter && (
@@ -403,6 +422,7 @@ export default function Lecturers() {
                                         <p><strong>Email:</strong> {applicant.candidate.user.email}</p>
                                         <p><strong>Availability:</strong> {applicant.availability}</p>
                                         <p><strong>Academic Credentials:</strong> {applicant.academic_credentials}</p>
+                                        <p><strong>Role Type:</strong> {applicant.role_type}</p>
 
                                         <div className="skills">
                                             <strong>Skills: </strong>
