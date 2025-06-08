@@ -15,7 +15,6 @@ app.use("/api/user", userRoutes);
 app.use("/api/course", courseRoutes);
 app.use("/api/application", applicationRoutes)
 app.use("/api/application-review", applicationReviewRoutes)
-// app.use("/api", apiRoutes);
 
 
 AppDataSource.initialize()

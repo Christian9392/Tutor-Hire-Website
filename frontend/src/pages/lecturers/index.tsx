@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import { useAuth } from "../../context/AuthContext";
 import { Course } from "../../types/course";
 import { useData } from "../../context/DataContext";
@@ -25,15 +25,14 @@ export default function Lecturers() {
     // Context initializations
     const { currentUser } = useAuth();
 
-    const fetchApplicants = async () => {
-        try {
-            // first fetch all applications
-            const allApplications: Application[] =  await applicationService.getAllApplications()
-            setApplications(allApplications);
-        } catch (error) {
-            console.log("error fetching applications", error)
-        }
+const fetchApplicants = useCallback(async () => { // <--- ENSURE THIS LINE IS PRESENT
+    try {
+      const allApplications: Application[] = await applicationService.getAllApplications();
+      setApplications(allApplications);
+    } catch (error) {
+      console.error("Error fetching applications", error);
     }
+  }, []);
 
     // Update course list on mount
     const [courses, setCourses] = useState<Course[]>([]);
@@ -47,6 +46,7 @@ export default function Lecturers() {
         fetchApplicants();
     }, [])
     
+
     // Validation functions for all user inputs
     const validateSearch = (input: string) => {
         if (input.length >= 0 && input.length <= 50) {
@@ -290,6 +290,7 @@ export default function Lecturers() {
                 if (review.lecturer.user.username === currentUser?.username) {
                     setReviewuserIdIndex(idx)
                 }
+                
             });
         });
     }
@@ -298,6 +299,8 @@ export default function Lecturers() {
         findReviewUserId()
     }, [])
   
+
+    
     return (
         currentUser?.userRole !== "Lecturer" ? ( 
             <div className="main">

@@ -35,12 +35,6 @@ const applicationReviewService = {
     ): Promise<void> => {
         await axios.post(`${API_BASE_URL}/application-review`, applicationReview);
     },
-
-
-
-
-
-    
 };
 
 export default applicationReviewService;

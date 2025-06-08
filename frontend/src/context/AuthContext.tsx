@@ -4,9 +4,7 @@ import userService from "@/services/userService";
 
 
 interface AuthContextType {
-  // user: number | null;
   currentUser: UserData | null;
-  // users: User[];
   login: (email: string, password: string) => Promise<{ success: boolean; message: string }>;
   logout: () => void;
 }

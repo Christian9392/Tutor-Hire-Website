@@ -1,16 +1,11 @@
 import { Request, Response } from "express";
 import { AppDataSource } from "../data-source";
-import { Candidate } from "../entity/Candidate";
 import { ApplicationReview } from "../entity/ApplicationReview";
-import { Course } from "../entity/Course";
-import { Application } from "../entity/Application";
-import { CandidateType } from "../enums/CandidateType";  // Import CandidateType enum
+
 
 export class ApplicationReviewController {
-    // initialise repo instances
+
     private applicationReviewRepo = AppDataSource.getRepository(ApplicationReview);
-
-
     async getOne(req: Request, res: Response) {
     const applicationReview = await this.applicationReviewRepo.findOneBy({
       application_review_id: parseInt(req.params.id),
@@ -59,31 +54,29 @@ export class ApplicationReviewController {
     res.json(applicationReview);
   }
 
-async create(req: Request, res: Response) {
-  try {
-    const {
-      comment,
-      ranking,
-      selected,
-      lecturer_id,
-      application_id,
-    } = req.body;
+  async create(req: Request, res: Response) {
+    try {
+      const {
+        comment,
+        ranking,
+        selected,
+        lecturer_id,
+        application_id,
+      } = req.body;
 
-    const review = this.applicationReviewRepo.create({
-      comment,
-      ranking,
-      selected,
-      lecturer: { lecturer_id: parseInt(lecturer_id) },
-      application: { application_id: parseInt(application_id) },
-    });
+      const review = this.applicationReviewRepo.create({
+        comment,
+        ranking,
+        selected,
+        lecturer: { lecturer_id: parseInt(lecturer_id) },
+        application: { application_id: parseInt(application_id) },
+      });
 
-    const savedReview = await this.applicationReviewRepo.save(review);
-    res.status(201).json(savedReview);
-  } catch (error) {
-    console.error("Error saving applicationReview:", error);
-    res.status(500).json({ message: "Error saving applicationReview", error });
+      const savedReview = await this.applicationReviewRepo.save(review);
+      res.status(201).json(savedReview);
+    } catch (error) {
+      console.error("Error saving applicationReview:", error);
+      res.status(500).json({ message: "Error saving applicationReview", error });
+    }
   }
-}
-
-
 }

@@ -1,10 +1,10 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { useRouter } from "next/router";
 import userService from "@/services/userService";
 import { ProfileData } from "@/types/user";
 import { useAuth } from "../../context/AuthContext";
 import Section from "@/components/Section";
-import { error } from "console";
+
 
 export default function Profile() {
 
@@ -31,10 +31,12 @@ export default function Profile() {
             setTimeout(() => {
                 setLoading(false)
             }, 1000)
+            // setLoading(false)
 
             setErrorMessage("Unauthorized access");
         }
     }, [id, router.isReady])
+
 
     const fetchUser = async () => {
         try {
@@ -57,7 +59,29 @@ export default function Profile() {
             }, 1000)
             setLoading(false)
         }
-    }
+    }, [id, currentUser]);
+
+    // Fetch user upon mount
+    useEffect(() => {
+
+        // check that id is a valid input and a number
+        if (!router.isReady) {
+            return;
+        }
+
+        if (typeof id === "string" && !isNaN(parseInt(id, 10)) && id) {
+            fetchUser();
+        }
+        else {
+            setTimeout(() => {
+                setLoading(false)
+            }, 1000)
+            // setLoading(false)
+
+            setErrorMessage("Unauthorized access");
+        }
+    }, [id, router.isReady, fetchUser])
+    
 
     if (loading) {
         return (
