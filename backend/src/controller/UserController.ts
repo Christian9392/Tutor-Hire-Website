@@ -143,7 +143,11 @@ export class UserController {
         } else if (user.candidate) {
             userRole = "Candidate";
         }
-        return { userRole, user_id: user.user_id, is_blocked: user.is_blocked, username: user.username, lecturer_id: user.lecturer.lecturer_id };
+        if (user.lecturer) {
+            return { userRole, user_id: user.user_id, is_blocked: user.is_blocked, username: user.username, lecturer_id: user.lecturer.lecturer_id };
+        } else {
+            return { userRole, user_id: user.user_id, is_blocked: user.is_blocked, username: user.username };
+        }
     }
 
     async createUser (req: Request, res: Response) {
