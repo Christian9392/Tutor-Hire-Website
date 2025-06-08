@@ -34,7 +34,6 @@ export default function Lecturers() {
             const allApplications: Application[] =  await applicationService.getAllApplications()
             setApplications(allApplications);
         
-
         } catch (error) {
             console.log("error fetching applications", error)
         }
@@ -132,76 +131,6 @@ export default function Lecturers() {
         }
     }
 
-    // // Get lecturer name based on given id
-    // const getLecturerName = (id: string) => {
-    //     const currentLecturer = UserList.find(user => user.id === id);
-    //     return currentLecturer?.name;
-    // }
-
-    // // Toggles when user selects an applicant to increase/decrease timesChosen
-    // const toggleApplicantSelection = (id: string) => {
-    //     if (!currentUser?.user_id) {
-    //       return;
-    //     }
-        
-    //     const currentApplicant = allApplicants.find(app => app.applicantID === id);
-    //     if (currentApplicant) {
-    //         const newSelected = !(currentApplicant.selected)[currentUser?.user_id];
-    //         const updatedSelected = { ...currentApplicant.selected, [currentUser?.user_id]: newSelected };
-            
-    //         // Add/Decrease timesChosen based on user input (newSelected)
-    //         let newTimesChosen = currentApplicant.timesChosen + (newSelected ? 1 : -1);
-
-    //         // ensure timesChosen stays above 0
-    //         if(newTimesChosen < 0) {
-    //             newTimesChosen = 0;
-    //         }
-            
-    //         updateApplicant(id, {
-    //             selected: updatedSelected,
-    //             timesChosen: newTimesChosen
-    //         });
-    //     }
-    // };
-
-    //   // Update ranking based on user input
-    // const updateRanking = (id: string, ranking: number) => {
-    //     if (!currentUser?.user_id) {
-    //       return;
-    //     }
-        
-    //     // Validate the input first
-    //     if (validateRanking(ranking)) {
-    //         setApplicants(applicants.map(applicant => 
-    //             applicant.applicantID === id ? {
-    //             ...applicant,
-    //             ranking: { ...applicant.ranking, [currentUser?.user_id]: ranking },
-    //         } : applicant));
-                
-    //         // Update applicants ranking
-    //         const currentApplicant = applicants.find(app => app.applicantID === id);
-    //         updateApplicant(id, { ranking: { ...currentApplicant?.ranking, [currentUser?.user_id]: ranking } });
-    //     }
-    // };
-    
-    // // Update comments
-    // const updateComments = (id: string, comment: string) => {
-    //     if (!currentUser?.user_id) {
-    //       return;
-    //     }
-        
-    //     // Validate the input first
-    //     if (validateComment(comment)) {
-    //         setApplicants(applicants.map(applicant =>
-    //             applicant.applicantID === id ? {
-    //               ...applicant,
-    //               comments: { ...applicant.comments, [currentUser?.user_id]: comment },
-    //             } : applicant
-    //         ));
-    //         const currentApplicant = applicants.find(app => app.applicantID === id);
-    //         updateApplicant(id, { comments: { ...currentApplicant?.comments, [currentUser?.user_id]: comment } });
-    //     }
-    // };
 
     //get course object based on course code
     const getCurrentCourse = () => {
@@ -353,37 +282,14 @@ export default function Lecturers() {
     const leastChosenApplicants = getLeastChosenApplicants();
     const notSelectedApplicants = getNotSelectedApplicants();
 
+    
     const [reviewUserIdIndex, setReviewuserIdIndex] = useState<number>(0);
-
-    // const findReviewUserId = (applicant: Application): number => {
-    //     let idx = -1;
-    //     applicant.applicationReviews.forEach(review => {
-    //         console.log("A", review.lecturer.user.username);
-    //         console.log("B", currentUser?.username)
-    //         // console.log(currentUser)
-    //         idx++;
-    //         if (review.lecturer.user.username === currentUser?.username) {
-    //             console.log("SAME")
-    //             console.log(idx)
-    //             setReviewuserIdIndex(idx)
-    //             return (idx)
-    //         }
-            
-    //     });
-    //     return -1
-    // }
-
      const findReviewUserId = () => {
         filteredApplicants.forEach(applicant => {
             let idx = -1;
             applicant.applicationReviews.forEach(review => {
-                console.log("A", review.lecturer.user.username);
-                console.log("B", currentUser?.username)
-                // console.log(currentUser)
                 idx++;
                 if (review.lecturer.user.username === currentUser?.username) {
-                    console.log("SAME")
-                    console.log(idx)
                     setReviewuserIdIndex(idx)
                 }
                 
@@ -394,17 +300,7 @@ export default function Lecturers() {
     useEffect(() => {
         findReviewUserId()
     }, [])
-    // filteredApplicants.forEach(applicant => {
-
-    //     // console.log("C")
-    //     applicant.applicationReviews.forEach(review => {
-    //         console.log("A", review.lecturer.user.username);
-    //         console.log("B", currentUser?.username)
-    //         // console.log(currentUser)
-
-    //     });
-    //     console.log("C")
-    // });
+  
 
     
     return (
@@ -497,7 +393,7 @@ export default function Lecturers() {
                                 {filteredApplicants.map(applicant => (
                                     <div 
                                         key={applicant.application_id}
-                                        className={`section ${applicant.applicationReviews.selected ? 'selected' : ''}`}
+                                        className={`section`}
                                     >
                                     
                                         <h3>{applicant.candidate.user.username}</h3>
@@ -513,48 +409,26 @@ export default function Lecturers() {
                                             {applicant.skills}
                                         </div>
 
-                                        {/* {findReviewUserId(applicant) !== -1 ? <div>AE {findReviewUserId(applicant)}</div> : <div>EA</div>} */}
                                         
 
-                                        {/* {!selectCandidateFilter ?
-                                         <div>
-                                            <Link to={`/${applicant.application_id}`} type="tickbox">Select Candidate</Link>
-                                        </div> : (<div></div>)} */}
-
-                                        <div className="selection-controls">
-                                            <label>
-                                                <input 
-                                                type="checkbox"
-                                                checked={applicant.applicationReviews?.[reviewUserIdIndex]?.selected ?? false}
-                                                onChange={() => toggleApplicantSelection(applicant.application_id.toString() ?? '')}
-                                                />
-                                                <strong> Select Candidate </strong>
-                                            </label>
+                                        {(applicant.applicationReviews?.[reviewUserIdIndex]?.selected ?? false) ? 
+                                        
+                                        <div>
+                                            <br/><h3>Your Review</h3>
+                                            <p><strong>Comment:</strong> {applicant.applicationReviews[reviewUserIdIndex].comment}</p>
+                                            <p><strong>Ranking:</strong> {applicant.applicationReviews[reviewUserIdIndex].ranking}</p>
+                                            <a href={`/lecturers/${applicant.application_id}`}>Edit review</a>
                                         </div>
 
-                                        {/* {applicant.selected?.[currentUser?.id] && (
-                                            <>
-                                                <div className="form-text">
-                                                    <h3 >Your Ranking:</h3>
-                                                    <input
-                                                        id={`ranking-${applicant.applicantID}`}
-                                                        type="number"
-                                                        value={applicant.ranking?.[currentUser?.user_id] || ''}
-                                                        onChange={(e) => updateRanking(applicant.applicantID ?? '', parseInt(e.target.value) || 0)}
-                                                    />
-                                                    </div>
 
-                                                    <div className="form-text">
-                                                    <h3>Your Comments:</h3>
-                                                    <textarea
-                                                        id={`comments-${applicant.applicantID}`}
-                                                        value={applicant.comments?.[currentUser?.user_id] || ''}
-                                                        onChange={(e) => updateComments(applicant.applicantID ?? '', e.target.value)}
-                                                        rows={3}
-                                                    />
-                                                </div>
-                                            </>
-                                        )} */}
+                                         : (<div>
+                                            <br/><h4>You have not selected this candidate</h4>
+                                            <h4>Create a review to select this candidate</h4>
+                                            <a href="/create">Create review</a>
+
+                                            </div>)}
+
+
                                     </div>
                                 ))}
                             </div>
