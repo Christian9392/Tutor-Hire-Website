@@ -363,6 +363,8 @@ const fetchApplicants = useCallback(async () => {
                                         <option value="skills">Search by Skills</option>
                                         <option value="availability">Search by Availability</option>
                                         <option value="course">Search by Course Name</option>
+                                        <option value="tutor">Tutor</option>
+                                        <option value="lab-assistant">Lab Assistant</option>
                                     </select>
 
                                     {filterBy && (
